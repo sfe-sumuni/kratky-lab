@@ -1490,6 +1490,19 @@
       font-size: 0.9rem; line-height: 1.5; text-align: center;
     }
     .site-footer p { margin: 4px 0; }
+    .hero-visual { margin: 14px auto; max-width: 560px; text-align: center; }
+    .hero-visual img { width: 100%; border-radius: 16px; display: block; }
+    .hero-visual figcaption { font-size: 0.85rem; font-weight: 700; color: var(--muted, #555); margin-top: 8px; }
+    .growth-strip { margin: 2px 0 14px; }
+    .growth-strip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .growth-strip figure { margin: 0; text-align: center; }
+    .growth-strip img { width: 100%; height: 240px; object-fit: contain; background: #f4f6f6; border-radius: 14px; display: block; }
+    .hero-toggle-btn { border: 2px solid #1e5a38; background: #ffffff; color: #1e5a38; font-weight: 800; font-size: 1rem; padding: 12px 22px; min-height: 52px; border-radius: 999px; cursor: pointer; }
+    .hero-toggle-btn:hover { background: #eef6e6; }
+    .hero-btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+    .hero-speak-btn { width: 52px; height: 52px; border-radius: 50%; flex: none; }
+    .growth-strip figcaption { font-size: 0.85rem; font-weight: 800; margin-top: 6px; }
+    .sched-thumb { width: 100%; max-width: 120px; height: 88px; object-fit: contain; background: #f4f6f6; border-radius: 10px; display: block; margin: 0 auto 6px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
@@ -1544,6 +1557,15 @@
 
       </div>
     </header>
+    <figure class="hero-visual">
+      <div class="hero-btn-row">
+        <button type="button" id="heroToggleBtn" class="hero-toggle-btn" aria-expanded="false" aria-controls="heroVisualImg" onclick="toggleHeroVisual()"><span data-i18n="heroCaption">Kratky hydroponics - two pak choi plants</span></button>
+        <button type="button" class="speak-icon-btn hero-speak-btn" onclick="speakHeroDescription()" aria-label="Listen to description">🔊</button>
+        <button type="button" id="growthToggleBtn" class="hero-toggle-btn" aria-expanded="false" aria-controls="growthStripBody" onclick="toggleGrowthStrip()"><span data-i18n="growthTitle">Pak choi grows in three simple steps</span></button>
+        <button type="button" class="speak-icon-btn hero-speak-btn" onclick="speakGrowthDescription()" aria-label="Listen to description">🔊</button>
+      </div>
+      <img id="heroVisualImg" class="hidden" src="kratky-box-2.jpg" alt="Kratky hydroponic box with two pak choi plants" style="margin-top:12px;" />
+    </figure>
 
     <!-- =====================================================================
          1B. ACTIVE USER SESSION, LOGIN COUNT & GOOGLE SHEET SYNC BAR
@@ -1588,7 +1610,7 @@
         <span class="section-eyebrow" data-i18n="nowThenLabel">Routine</span>
         <div class="now-then-row">
           <div class="step-badge step-now">
-            <strong data-i18n="nowTag">Now</strong>: <span id="bannerNowText">Care for Seed</span>
+            <strong data-i18n="nowTag">Now</strong>: <span id="bannerNowText">Care for Seedling</span>
           </div>
           <span aria-hidden="true" style="font-weight:800; color:var(--muted);">→</span>
           <div class="step-badge step-then">
@@ -1600,20 +1622,42 @@
 
       <div class="schedule-3">
         <div class="sched-box">
+          <img id="startStageThumb" class="sched-thumb" src="stage-seedling-strip.jpg" alt="" />
           <div class="lbl" data-i18n="schedStart">Start</div>
-          <div class="val" data-i18n="stageSeed">Seed</div>
+          <div class="val" data-i18n="stageSeedling">Seedling</div>
         </div>
         <div class="sched-box now">
+          <img id="nowStageThumb" class="sched-thumb" src="stage-seedling-strip.jpg" alt="" />
           <div class="lbl" data-i18n="schedNow">Now</div>
-          <div id="schedTodayLabel" class="val">Seed</div>
+          <div id="schedTodayLabel" class="val">Seedling</div>
         </div>
         <div class="sched-box goal">
+          <img id="nextStageThumb" class="sched-thumb" src="stage-young-strip.jpg" alt="" />
           <div class="lbl" data-i18n="schedGoal">Next</div>
-          <div id="schedNextLabel" class="val">Seedling</div>
+          <div id="schedNextLabel" class="val">Young Plant</div>
         </div>
       </div>
     </section>
 
+    <section class="growth-strip" id="growthStripSection" aria-label="Pak choi growth stages">
+      <span class="section-eyebrow" data-i18n="growthTitle">Pak choi grows in three simple steps</span>
+      <div id="growthStripBody" class="hidden">
+      <div class="growth-strip-grid">
+        <figure>
+          <img src="stage-seedling-strip.jpg" alt="Pak choi seedling in a net pot" />
+          <figcaption data-i18n="stageSeedling">Seedling</figcaption>
+        </figure>
+        <figure>
+          <img src="stage-young-strip.jpg" alt="Young pak choi plant in a net pot" />
+          <figcaption data-i18n="stageYoungPlant">Young Plant</figcaption>
+        </figure>
+        <figure>
+          <img src="stage-mature-strip.jpg" alt="Mature pak choi in a net pot" />
+          <figcaption data-i18n="stageMature">Mature Pak Choi</figcaption>
+        </figure>
+      </div>
+      </div>
+    </section>
     <!-- =====================================================================
          4. FOUR MODE TABS: SENSORY PLAY · DAILY SIMULATION · SCIENCE LAB · PROGRESS & NOTES
     ===================================================================== -->
@@ -2045,11 +2089,11 @@
        1. APPLICATION STATE, GROWTH STAGES & BILINGUAL DICTIONARY
     ========================================================================= */
     const GROWTH_STAGES = [
-      { stageIndex: 0, en: "Seed", bm: "Biji Benih", waterPct: 80 },
-      { stageIndex: 1, en: "Seedling", bm: "Anak Benih", waterPct: 68 },
-      { stageIndex: 2, en: "Young Plant", bm: "Pokok Muda", waterPct: 52 },
-      { stageIndex: 3, en: "Mature Pak Choi", bm: "Sayur Matang", waterPct: 34 }
+      { stageIndex: 0, en: "Seedling", bm: "Anak Benih", waterPct: 68 },
+      { stageIndex: 1, en: "Young Plant", bm: "Pokok Muda", waterPct: 52 },
+      { stageIndex: 2, en: "Mature Pak Choi", bm: "Sayur Matang", waterPct: 34 }
     ];
+    const STAGE_IMGS = ["stage-seedling-strip.jpg", "stage-young-strip.jpg", "stage-mature-strip.jpg"];
 
     const I18N = {
       en: {
@@ -2095,6 +2139,11 @@
         schedNow: "Now",
         schedGoal: "Next",
         stageSeed: "Seed",
+        stageSeedling: "Seedling",
+        stageYoungPlant: "Young Plant",
+        stageMature: "Mature Pak Choi",
+        heroCaption: "Kratky hydroponics — two pak choi plants",
+        growthTitle: "Pak choi grows in three simple steps",
         tabSensory: "Sensory Play",
         tabRoutine: "Daily Simulation",
         tabLab: "Science Lab",
@@ -2208,6 +2257,11 @@
         schedNow: "Sekarang",
         schedGoal: "Seterusnya",
         stageSeed: "Biji Benih",
+        stageSeedling: "Anak Benih",
+        stageYoungPlant: "Pokok Muda",
+        stageMature: "Sayur Matang",
+        heroCaption: "Hidroponik Kratky — dua pokok pak choi",
+        growthTitle: "Pak choi membesar dalam tiga langkah mudah",
         tabSensory: "Main Deria",
         tabRoutine: "Simulasi Harian",
         tabLab: "Makmal Sains",
@@ -2413,7 +2467,7 @@
        3. UNIFIED HAND-CRAFTED PAK CHOI & ROOT SVG RENDERER (ALL 3 TABS)
     ========================================================================= */
     function renderUnifiedKratkyPlant(cfg) {
-      const stage = Math.max(0, Math.min(3, Number(cfg.stage) || 0));
+      const stage = Math.max(0, Math.min(2, Number(cfg.stage) || 0));
       const waterPct = Math.max(
         5,
         Math.min(96, Number.isFinite(Number(cfg.waterPct)) ? Number(cfg.waterPct) : 58)
@@ -2492,9 +2546,8 @@
       const rootOutline = rootStressed ? "#6b4a2a" : "#9b754c";
 
       const rootProfiles = [
-        { reach: 163, mains: 1, laterals: false, outline: 2.4, core: 1.4 },
-        { reach: 190, mains: 3, laterals: false, outline: 3.1, core: 1.8 },
-        { reach: 221, mains: 4, laterals: true, outline: 3.8, core: 2.2 },
+        { reach: 172, mains: 1, laterals: false, outline: 2.2, core: 1.3 },
+        { reach: 205, mains: 3, laterals: false, outline: 3.1, core: 1.8 },
         { reach: 246, mains: 4, laterals: true, outline: 4.4, core: 2.5 }
       ];
       const rootProfile = rootProfiles[stage];
@@ -2637,21 +2690,6 @@
                 { angle: 38,  len: 52, petW: 6,   bladeW: 24, petT: 0.34, bend: 6,  fill: bladeLight, phase: 5.3 },
                 { angle: -64, len: 50, petW: 6,   bladeW: 24, petT: 0.33, bend: -9, fill: bladeInner, phase: 0.4 },
                 { angle: 70,  len: 48, petW: 5.5, bladeW: 22, petT: 0.32, bend: 10, fill: bladeMain,  phase: 3.2 }
-              ])}
-            </g>
-          </g>
-        `;
-      } else if (stage === 2) {
-        foliageSvg = `
-          <g transform="translate(118, 102) scale(1, ${stemStretch})">
-            <g class="leaf-sway">
-              ${_rosette([
-                { angle: -8,  len: 82, petW: 8,   bladeW: 40, petT: 0.34, bend: -2,  fill: bladeLight, phase: 1.4 },
-                { angle: 14,  len: 84, petW: 8.5, bladeW: 42, petT: 0.35, bend: 3,   fill: bladeMain,  phase: 4.6 },
-                { angle: -30, len: 80, petW: 8.5, bladeW: 42, petT: 0.35, bend: -5,  fill: bladeMain,  phase: 2.2 },
-                { angle: 38,  len: 78, petW: 8,   bladeW: 40, petT: 0.34, bend: 6,   fill: bladeLight, phase: 3.8 },
-                { angle: -56, len: 72, petW: 8,   bladeW: 38, petT: 0.33, bend: -10, fill: bladeInner, phase: 0.9 },
-                { angle: 62,  len: 70, petW: 7.5, bladeW: 36, petT: 0.32, bend: 11,  fill: bladeMain,  phase: 5.5 }
               ])}
             </g>
           </g>
@@ -2844,8 +2882,7 @@
       st.focusPart = "";
 
       if (st.stageIdx === 1) st.lightGood = false;
-      else if (st.stageIdx === 2) st.waterGood = false;
-      else if (st.stageIdx === 3) st.feedGood = false;
+      else if (st.stageIdx === 2) st.feedGood = false;
 
       const stageObj = GROWTH_STAGES[st.stageIdx];
       st.bannerText = appState.lang === "bm"
@@ -2895,10 +2932,9 @@
        5. VIEW 2: DAILY SIMULATION (DAYS 1-30)
     ========================================================================= */
     function stageFromDay(day) {
-      if (day <= 3) return GROWTH_STAGES[0];
-      if (day <= 12) return GROWTH_STAGES[1];
-      if (day <= 22) return GROWTH_STAGES[2];
-      return GROWTH_STAGES[3];
+      if (day <= 10) return GROWTH_STAGES[0];
+      if (day <= 20) return GROWTH_STAGES[1];
+      return GROWTH_STAGES[2];
     }
 
     function renderRoutineTab() {
@@ -3442,11 +3478,51 @@
     /* =========================================================================
        7. ROUTINE BANNER, MODALS, TABS & LANGUAGE SWITCHING
     ========================================================================= */
+    function toggleHeroVisual() {
+      playSoftChime("soft");
+      const img = byId("heroVisualImg");
+      const btn = byId("heroToggleBtn");
+      if (!img) return;
+      const nowHidden = img.classList.toggle("hidden");
+      if (btn) btn.setAttribute("aria-expanded", String(!nowHidden));
+    }
+    function toggleGrowthStrip() {
+      playSoftChime("soft");
+      const body = byId("growthStripBody");
+      const btn = byId("growthToggleBtn");
+      if (!body) return;
+      const nowHidden = body.classList.toggle("hidden");
+      if (btn) btn.setAttribute("aria-expanded", String(!nowHidden));
+      if (!nowHidden) {
+        const sec = byId("growthStripSection");
+        if (sec) setTimeout(() => sec.scrollIntoView({ block: "center" }), 60);
+      }
+    }
+
+    function speakHeroDescription() {
+      const msg = appState.lang === "bm"
+        ? "Kotak hidroponik Kratky. Dua pokok pak choi tumbuh di atasnya. Batangnya tebal dan putih. Akarnya tergantung ke bawah di dalam air yang jernih."
+        : "A Kratky hydroponics box. Two pak choi plants grow on top. Their stalks are thick and white. Their roots hang down in clear water.";
+      speakText(msg, true);
+    }
+
+    function speakGrowthDescription() {
+      const msg = appState.lang === "bm"
+        ? "Pak choi membesar dalam tiga langkah. Pertama, anak benih kecil dengan dua daun kecil dalam pasu jaring hitam. Kedua, pokok muda dengan daun sudu hijau yang tegak dan batang putih. Ketiga, pak choi matang dengan roset besar, batang putih yang tebal, dan daun hijau yang lebar. Sedia untuk dituai."
+        : "Pak choi grows in three steps. First, a small seedling with two small leaves in a black net pot. Second, a young plant with upright green spoon leaves and white stems. Third, a mature pak choi with a big rosette, thick white stalks, and broad green leaves. Ready to harvest.";
+      speakText(msg, true);
+    }
     function syncRoutineBanner() {
       const nowEl = byId("bannerNowText");
       const thenEl = byId("bannerThenText");
       const todayEl = byId("schedTodayLabel");
       const nextEl = byId("schedNextLabel");
+      const nowThumb = byId("nowStageThumb");
+      const nextThumb = byId("nextStageThumb");
+      const setThumbs = (curIdx, nxtIdx) => {
+        if (nowThumb) nowThumb.src = STAGE_IMGS[Math.max(0, Math.min(2, curIdx))];
+        if (nextThumb) nextThumb.src = STAGE_IMGS[Math.max(0, Math.min(2, nxtIdx))];
+      };
 
       if (appState.tab === "sensory") {
         const stg = GROWTH_STAGES[appState.sensory.stageIdx] || GROWTH_STAGES[0];
@@ -3455,6 +3531,7 @@
         if (todayEl) todayEl.textContent = appState.lang === "bm" ? stg.bm : stg.en;
         const nxt = GROWTH_STAGES[(appState.sensory.stageIdx + 1) % GROWTH_STAGES.length];
         if (nextEl) nextEl.textContent = appState.lang === "bm" ? nxt.bm : nxt.en;
+        setThumbs(appState.sensory.stageIdx, (appState.sensory.stageIdx + 1) % GROWTH_STAGES.length);
       } else {
         const rt = appState.routine;
         const stg = stageFromDay(rt.day);
@@ -3463,6 +3540,7 @@
         if (todayEl) todayEl.textContent = appState.lang === "bm" ? `Hari ${rt.day} · ${stg.bm}` : `Day ${rt.day} · ${stg.en}`;
         const nxt = stageFromDay(Math.min(30, rt.day + 7));
         if (nextEl) nextEl.textContent = appState.lang === "bm" ? nxt.bm : nxt.en;
+        setThumbs(stg.stageIndex, nxt.stageIndex);
       }
     }
 
