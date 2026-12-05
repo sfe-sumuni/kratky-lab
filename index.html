@@ -1,0 +1,3734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kratky Lab · Sumuni — Calm hydroponic learning for autistic children</title>
+  <meta name="description" content="Kratky Lab · Sumuni is a calm, sensory-friendly hydroponic learning space for autistic children. No login required. Bilingual English and Bahasa Malaysia." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23f5f4ea'/%3E%3Crect x='10' y='14' width='76' height='76' fill='%231e5a38'/%3E%3Cpath d='M45 64 C42 36 58 14 94 10 C90 46 68 62 45 64 Z' fill='%23f5f4ea' stroke='%23f5f4ea' stroke-width='9' stroke-linejoin='round'/%3E%3Cpath d='M49 58 C47 36 60 18 90 14 C86 44 68 57 49 58 Z' fill='%231e5a38'/%3E%3Cpath d='M36 72 L76 30' stroke='%23f5f4ea' stroke-width='5.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & CALM AUTISM-FRIENDLY SURFACE SYSTEM
+    ========================================================================= */
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #22303f;
+      --muted: #5c6d80;
+      --line: #dbe4ee;
+      --soft: #eef3f8;
+      --green: #35794d;
+      --green-soft: #e6f4ec;
+      --blue: #3877b6;
+      --blue-soft: #e7f1fa;
+      --sun: #c98a1c;
+      --sun-soft: #fdf3df;
+      --plum: #7d64a8;
+      --plum-soft: #f0ebf9;
+      --warn: #a96a17;
+      --warn-soft: #fdf4e2;
+      --danger: #a83c3c;
+      --danger-soft: #fdeaea;
+
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 2px 8px rgba(34, 48, 63, 0.05);
+      --shadow-md: 0 10px 26px rgba(34, 48, 63, 0.08);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --base-font: 16px;
+      --anim-speed: 0.32s;
+    }
+
+    body.high-contrast {
+      --bg: #111822;
+      --panel: #192331;
+      --ink: #f3f7fc;
+      --muted: #b0c0d4;
+      --line: #2d3e54;
+      --soft: #212e40;
+      --green: #58b878;
+      --green-soft: #1b3828;
+      --blue: #66a8eb;
+      --blue-soft: #193049;
+      --sun: #eab142;
+      --sun-soft: #3c2f16;
+      --plum: #b49ce0;
+      --plum-soft: #2c243f;
+      --warn: #eda949;
+      --warn-soft: #3c2b14;
+      --danger: #ef7878;
+      --danger-soft: #3e1d20;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    body.large-text {
+      --base-font: 18.5px;
+    }
+
+    body.gentle-motion {
+      --anim-speed: 0.01s;
+    }
+
+    body.gentle-motion .leaf-sway {
+      animation: none !important;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: var(--base-font);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color var(--anim-speed) ease, color var(--anim-speed) ease;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform var(--anim-speed) ease, background-color var(--anim-speed) ease, border-color var(--anim-speed) ease, box-shadow var(--anim-speed) ease;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @keyframes leafBreath {
+      0%, 100% {
+        transform: rotate(0deg) translateY(0px);
+      }
+      50% {
+        transform: rotate(1.3deg) translateY(-1.5px);
+      }
+    }
+
+    .leaf-sway {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: leafBreath 4.2s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       2. LAYOUT SHELL & HEADER BRANDING
+    ========================================================================= */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px 20px 52px;
+    }
+
+    .header-card {
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .product-brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sumuni-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      background: #f5f4ea;
+      border: 1.5px solid rgba(30, 90, 56, 0.25);
+      display: grid;
+      place-items: center;
+    }
+
+    .product-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .product-name {
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .sumuni-pill {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(53, 121, 77, 0.3);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .product-tagline {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .lang-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--muted);
+      min-height: 36px;
+    }
+
+    .lang-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      font-size: 0.84rem;
+      font-weight: 700;
+      min-height: 42px;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .tool-btn.voice-btn {
+      background: var(--plum-soft);
+      border-color: rgba(125, 100, 168, 0.35);
+      color: var(--plum);
+    }
+
+    .tool-btn.voice-btn:hover {
+      background: var(--plum);
+      color: #ffffff;
+    }
+
+    .tool-btn.account-btn {
+      background: var(--green-soft);
+      border-color: rgba(53, 121, 77, 0.35);
+      color: var(--green);
+    }
+
+    .tool-btn.account-btn:hover {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       2B. ACCOUNT, SYNC & COMMENT BAR + LOGIN OVERLAY
+    ========================================================================= */
+    .account-strip {
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .user-chip-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      border: 1.5px solid var(--green);
+      color: var(--green);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .sync-pill.synced {
+      background: var(--green-soft);
+      border-color: rgba(53, 121, 77, 0.35);
+      color: var(--green);
+    }
+
+    .sync-pill.syncing {
+      background: var(--sun-soft);
+      border-color: rgba(201, 138, 28, 0.35);
+      color: var(--sun);
+    }
+
+    .login-screen-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 30, 42, 0.62);
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(3px);
+    }
+
+    .login-card {
+      background: var(--panel);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      max-width: 540px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .role-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 520px) {
+      .role-selector-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .role-card-btn {
+      background: var(--soft);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .role-card-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .role-card-btn.active {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .form-field {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line);
+      background: var(--soft);
+      font-weight: 700;
+      min-height: 44px;
+    }
+
+    .quick-demo-box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    .quick-demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .demo-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .demo-chip:hover {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    /* =========================================================================
+       3. SENSORY DRAWER & NOW -> THEN ROUTINE BANNER
+    ========================================================================= */
+    .sensory-drawer {
+      display: none;
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sensory-drawer.open {
+      display: block;
+    }
+
+    .sensory-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .option-row {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .state-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--line);
+      color: var(--muted);
+    }
+
+    .state-chip.on {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(53, 121, 77, 0.35);
+    }
+
+    .routine-bar {
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .routine-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-eyebrow {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .now-then-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .step-now {
+      background: var(--blue-soft);
+      border: 1.5px solid rgba(56, 119, 182, 0.35);
+      color: var(--blue);
+    }
+
+    .step-then {
+      background: var(--green-soft);
+      border: 1.5px solid rgba(53, 121, 77, 0.35);
+      color: var(--green);
+    }
+
+    .schedule-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .sched-box {
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .sched-box.now {
+      background: var(--sun-soft);
+      border-color: var(--sun);
+    }
+
+    .sched-box.goal {
+      background: var(--green-soft);
+      border-color: rgba(53, 121, 77, 0.35);
+    }
+
+    .sched-box .lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .sched-box .val {
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       4. MODE TABS (3 CORE MODES + PORTAL/NOTES TAB)
+    ========================================================================= */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .mode-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .mode-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-tab {
+      background: var(--panel);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-tab:hover {
+      border-color: var(--blue);
+    }
+
+    .mode-tab.active {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .mode-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .mode-tab.active .mode-icon-wrap {
+      background: var(--panel);
+    }
+
+    .mode-tab .m-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .comment-count-badge {
+      background: var(--plum);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* =========================================================================
+       5. PANELS, CARDS, BUTTONS & BADGES
+    ========================================================================= */
+    .panel {
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-sun { background: var(--sun-soft); color: var(--sun); }
+    .badge-plum { background: var(--plum-soft); color: var(--plum); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+
+    .speak-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .speak-icon-btn:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    .btn-green:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .btn-blue-soft {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1.5px solid rgba(56, 119, 182, 0.35);
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+    }
+
+    .btn-blue-soft:hover:not(:disabled) {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-sun-soft {
+      background: var(--sun-soft);
+      color: var(--sun);
+      border: 1.5px solid rgba(201, 138, 28, 0.35);
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+    }
+
+    .btn-sun-soft:hover:not(:disabled) {
+      background: var(--sun);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       6. VIEW GRIDS: SENSORY PLAY, DAILY SIMULATION, SCIENCE LAB & PORTAL
+    ========================================================================= */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.08fr 1.12fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chamber-box {
+      background: linear-gradient(180deg, #f4f9fd 0%, var(--soft) 100%);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.high-contrast .chamber-box {
+      background: linear-gradient(180deg, #1b2838 0%, var(--soft) 100%);
+    }
+
+    .plant-svg {
+      width: 100%;
+      max-width: 450px;
+      height: auto;
+      display: block;
+    }
+
+    .sensory-needs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .sensory-needs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .need-tile {
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--line);
+      background: var(--soft);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .need-tile.ready {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .need-tile.gentle-alert {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+    }
+
+    .status-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #ffffff;
+    }
+
+    .need-tile.ready .status-mark {
+      background: var(--green);
+    }
+
+    .need-tile.gentle-alert .status-mark {
+      background: var(--warn);
+    }
+
+    .sensory-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .sensory-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sensory-card-btn {
+      background: var(--panel);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 60px;
+    }
+
+    .sensory-card-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .sensory-card-btn.done {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .step-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .sensory-card-btn.done .step-circle {
+      background: var(--green);
+    }
+
+    .live-readout-banner {
+      margin-top: 14px;
+      background: var(--blue-soft);
+      border: 1.5px solid rgba(56, 119, 182, 0.32);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .check-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line);
+      background: var(--soft);
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .check-row.done {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .check-ring {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .check-row.done .check-ring {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric-card {
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .metric-card.good {
+      background: var(--green-soft);
+      border-color: rgba(53, 121, 77, 0.35);
+    }
+
+    .metric-card.caution {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+    }
+
+    .metric-name {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .metric-number {
+      font-size: 1.24rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin: 2px 0;
+    }
+
+    .metric-hint {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .sequence-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .sequence-5 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .seq-card {
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 9px 8px;
+      text-align: center;
+    }
+
+    .seq-card.active {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .seq-code {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--green);
+      text-transform: uppercase;
+    }
+
+    .seq-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .slider-box {
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      margin-bottom: 10px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--line);
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .cause-effect-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .effect-item {
+      background: var(--soft);
+      border-left: 4px solid var(--green);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .effect-item.alert {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .lab-lower-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .lab-lower-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-frame {
+      width: 100%;
+      height: 220px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+    }
+
+    canvas#telemetryChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .log-list {
+      margin-top: 10px;
+      display: grid;
+      gap: 7px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Portal & Comments Styling */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-box {
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .kpi-box .k-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kpi-box .k-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-top: 3px;
+    }
+
+    .roster-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .roster-table th,
+    .roster-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .roster-table th {
+      background: var(--soft);
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .roster-table tr.selected-row {
+      background: var(--green-soft);
+    }
+
+    .comment-card {
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .comment-card.teacher {
+      border-left: 4px solid var(--green);
+    }
+
+    .comment-card.parent {
+      border-left: 4px solid var(--plum);
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .comment-body {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       7. FOOTER & MODAL
+    ========================================================================= */
+    .footer-card {
+      margin-top: 20px;
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .pakchoi-guide-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--green-soft);
+      border: 1.5px solid rgba(53, 121, 77, 0.35);
+      color: var(--green);
+      font-weight: 800;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      min-height: 44px;
+    }
+
+    .pakchoi-guide-btn:hover {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .pakchoi-guide-btn.compact {
+      padding: 5px 10px;
+      min-height: 32px;
+      font-size: 0.78rem;
+    }
+
+    .pakchoi-guide-btn.compact svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .company-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sfe-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .company-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .company-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 30, 42, 0.55);
+      z-index: 900;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .close-modal-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--soft);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .modal-body-text {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .guide-section {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .guide-section h3 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--green);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 540px) {
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .guide-stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .guide-stat strong {
+      display: block;
+      font-size: 0.84rem;
+      margin-bottom: 2px;
+    }
+
+    .guide-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+    }
+
+    .guide-photo-caption {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 7px;
+    }
+
+    .guide-photo-caption a {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+  </style>
+
+  <!-- PUBLIC PROFESSIONAL RESTYLE (no-login) + ACCESSIBILITY -->
+  <style>
+    .skip-link {
+      position: absolute; left: -9999px; top: 0; z-index: 10000;
+      background: #ffffff; color: #1e5a38; padding: 10px 16px;
+      border: 2px solid #1e5a38; border-radius: 8px; font-weight: 800;
+    }
+    .skip-link:focus { left: 12px; top: 12px; }
+    :focus-visible { outline: 3px solid #1e5a38; outline-offset: 2px; border-radius: 4px; }
+    .site-footer {
+      margin: 28px auto 0; max-width: 1100px; padding: 20px 18px;
+      border-top: 1px solid var(--border, #d9d6c8); color: var(--muted, #555);
+      font-size: 0.9rem; line-height: 1.5; text-align: center;
+    }
+    .site-footer p { margin: 4px 0; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#viewSensory" class="skip-link">Skip to main content</a>
+  <div class="container">
+    <!-- =====================================================================
+         1. TOP HEADER: SUMUNI LOGO, KRATKY LAB TITLE & ACCESSIBILITY CONTROLS
+    ===================================================================== -->
+    <header class="header-card" aria-label="Kratky Lab Header">
+      <div class="product-brand-lockup">
+        <div class="sumuni-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="48" height="48">
+            <rect width="100" height="100" fill="#f5f4ea" />
+            <rect x="10" y="14" width="76" height="76" fill="#1e5a38" />
+            <path d="M45 64 C42 36 58 14 94 10 C90 46 68 62 45 64 Z"
+                  fill="#f5f4ea" stroke="#f5f4ea" stroke-width="9" stroke-linejoin="round" />
+            <path d="M49 58 C47 36 60 18 90 14 C86 44 68 57 49 58 Z"
+                  fill="#1e5a38" />
+            <path d="M36 72 L76 30" stroke="#f5f4ea" stroke-width="5.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="product-title-row">
+            <span class="product-name">Kratky Lab</span>
+            <span class="sumuni-pill">Sumuni</span>
+          </div>
+          <div class="product-tagline" data-i18n="headerTagline">Kratky Hydroponics · Pak Choi Learning Studio</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button type="button" id="langEnBtn" class="lang-btn active" onclick="setLanguage('en')">EN</button>
+          <button type="button" id="langBmBtn" class="lang-btn" onclick="setLanguage('bm')">BM</button>
+        </div>
+
+        <button type="button" class="tool-btn voice-btn" onclick="speakCurrentScreen()">
+          <span>🔊</span>
+          <span data-i18n="btnSayAgain">Say it again</span>
+        </button>
+
+        <button type="button" class="tool-btn" onclick="toggleSensoryPanel()">
+          <span>🎛️</span>
+          <span data-i18n="btnSensory">Sensory</span>
+        </button>
+
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         1B. ACTIVE USER SESSION, LOGIN COUNT & GOOGLE SHEET SYNC BAR
+    ===================================================================== -->
+    <!-- =====================================================================
+         2. COLLAPSIBLE SENSORY SETTINGS DRAWER
+    ===================================================================== -->
+    <section id="sensoryPanel" class="sensory-drawer" aria-label="Sensory Settings">
+      <div class="panel-head" style="margin-bottom:4px;">
+        <span class="panel-title" data-i18n="sensoryTitle">Sensory Settings</span>
+        <span class="badge badge-plum" data-i18n="calmModeBadge">Calm Support</span>
+      </div>
+      <div class="sensory-options">
+        <button type="button" class="option-row" onclick="toggleOption('autoSpeak')">
+          <span data-i18n="optAutoSpeak">Auto Voice</span>
+          <span id="chipAutoSpeak" class="state-chip">Off</span>
+        </button>
+        <button type="button" class="option-row" onclick="toggleOption('soundHints')">
+          <span data-i18n="optSoundHints">Soft Chimes</span>
+          <span id="chipSoundHints" class="state-chip on">On</span>
+        </button>
+        <button type="button" class="option-row" onclick="toggleOption('gentleMotion')">
+          <span data-i18n="optGentleMotion">Calm Motion</span>
+          <span id="chipGentleMotion" class="state-chip">Off</span>
+        </button>
+        <button type="button" class="option-row" onclick="toggleOption('highContrast')">
+          <span data-i18n="optHighContrast">High Contrast</span>
+          <span id="chipHighContrast" class="state-chip">Off</span>
+        </button>
+        <button type="button" class="option-row" onclick="toggleOption('largeText')">
+          <span data-i18n="optLargeText">Large Text</span>
+          <span id="chipLargeText" class="state-chip">Off</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. NOW -> THEN ROUTINE BANNER & 3-CARD VISUAL SCHEDULE
+    ===================================================================== -->
+    <section class="routine-bar" aria-label="Now and Then Routine">
+      <div>
+        <span class="section-eyebrow" data-i18n="nowThenLabel">Routine</span>
+        <div class="now-then-row">
+          <div class="step-badge step-now">
+            <strong data-i18n="nowTag">Now</strong>: <span id="bannerNowText">Care for Seed</span>
+          </div>
+          <span aria-hidden="true" style="font-weight:800; color:var(--muted);">→</span>
+          <div class="step-badge step-then">
+            <strong data-i18n="thenTag">Then</strong>: <span id="bannerThenText">See leaf &amp; root care</span>
+          </div>
+          <button type="button" class="speak-icon-btn" onclick="speakRoutineBanner()" aria-label="Read routine">🔊</button>
+        </div>
+      </div>
+
+      <div class="schedule-3">
+        <div class="sched-box">
+          <div class="lbl" data-i18n="schedStart">Start</div>
+          <div class="val" data-i18n="stageSeed">Seed</div>
+        </div>
+        <div class="sched-box now">
+          <div class="lbl" data-i18n="schedNow">Now</div>
+          <div id="schedTodayLabel" class="val">Seed</div>
+        </div>
+        <div class="sched-box goal">
+          <div class="lbl" data-i18n="schedGoal">Next</div>
+          <div id="schedNextLabel" class="val">Seedling</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. FOUR MODE TABS: SENSORY PLAY · DAILY SIMULATION · SCIENCE LAB · PROGRESS & NOTES
+    ===================================================================== -->
+    <nav class="mode-tabs" role="tablist" aria-label="Learning Modes">
+      <button type="button" id="tabSensory" class="mode-tab active" role="tab" aria-selected="true" onclick="selectTab('sensory')">
+        <span class="mode-icon-wrap" aria-hidden="true">🌿</span>
+        <span class="m-title" data-i18n="tabSensory">Sensory Play</span>
+      </button>
+
+      <button type="button" id="tabRoutine" class="mode-tab" role="tab" aria-selected="false" onclick="selectTab('routine')">
+        <span class="mode-icon-wrap" aria-hidden="true">📅</span>
+        <span class="m-title" data-i18n="tabRoutine">Daily Simulation</span>
+      </button>
+
+      <button type="button" id="tabLab" class="mode-tab" role="tab" aria-selected="false" onclick="selectTab('lab')">
+        <span class="mode-icon-wrap" aria-hidden="true">🔬</span>
+        <span class="m-title" data-i18n="tabLab">Science Lab</span>
+      </button></nav>
+
+    <!-- =====================================================================
+         5. VIEW 1: SENSORY PLAY
+    ===================================================================== -->
+    <main id="viewSensory" class="two-col" aria-label="Sensory Play">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span id="sensoryStageHeading">Seed · Biji Benih</span>
+            <button type="button" class="speak-icon-btn" onclick="speakSensoryBanner()" aria-label="Read stage">🔊</button>
+            <button type="button" class="pakchoi-guide-btn compact" onclick="openScienceGuide()">
+              <svg viewBox="0 0 40 40" width="20" height="20" aria-hidden="true">
+                <path d="M12 29 C8 22 6 14 12 9 C17 5 21 12 19 29 Z" fill="#35794d" stroke="#224930" stroke-width="1.4" />
+                <path d="M28 29 C32 22 34 14 28 9 C23 5 19 12 21 29 Z" fill="#3e8a59" stroke="#224930" stroke-width="1.4" />
+                <path d="M15 30 C14 19 16 8 20 6 C24 8 26 19 25 30 Z" fill="#f7f3e6" stroke="#4f6953" stroke-width="1.4" />
+                <path d="M17 28 C17 19 18 12 20 10 C22 12 23 19 23 28 Z" fill="#4ca066" />
+                <path d="M17 31 L14 37 M20 31 L20 38 M23 31 L26 37" stroke="#b98c56" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span data-i18n="btnPakChoi">Pak Choi</span>
+            </button>
+          </div>
+          <span id="sensoryMoodPill" class="badge badge-green">Calm &amp; Leafy</span>
+        </div>
+
+        <div id="sensoryChamber" class="chamber-box"></div>
+
+        <div class="btn-row" style="justify-content:space-between;">
+          <button type="button" class="btn-blue-soft" onclick="stepSensoryStage(-1)">
+            <span>←</span>
+            <span data-i18n="btnPrevStage">Earlier</span>
+          </button>
+          <button type="button" class="btn-green" onclick="stepSensoryStage(1)">
+            <span data-i18n="btnNextStage">Next Stage</span>
+            <span>→</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title" data-i18n="sensoryCareTitle">Plant Care Cards</span>
+          <span class="badge badge-blue" data-i18n="tapToHelp">Tap to Help</span>
+        </div>
+
+        <div class="sensory-needs">
+          <div id="tileWaterNeed" class="need-tile ready">
+            <div id="markWaterNeed" class="status-mark">✓</div>
+            <div id="descWaterNeed" style="font-weight:800; font-size:0.86rem;">Air &amp; Water OK</div>
+          </div>
+          <div id="tileLightNeed" class="need-tile ready">
+            <div id="markLightNeed" class="status-mark">✓</div>
+            <div id="descLightNeed" style="font-weight:800; font-size:0.86rem;">Bright &amp; Gentle</div>
+          </div>
+          <div id="tileFeedNeed" class="need-tile ready">
+            <div id="markFeedNeed" class="status-mark">✓</div>
+            <div id="descFeedNeed" style="font-weight:800; font-size:0.86rem;">Steady Mix</div>
+          </div>
+        </div>
+
+        <div class="sensory-actions">
+          <button type="button" id="sCardSun" class="sensory-card-btn" onclick="applySensoryAction('light')">
+            <span class="step-circle">☀</span>
+            <span style="font-weight:800;" data-i18n="cardWarmLight">Warm Light</span>
+          </button>
+
+          <button type="button" id="sCardWater" class="sensory-card-btn" onclick="applySensoryAction('water')">
+            <span class="step-circle">💧</span>
+            <span style="font-weight:800;" data-i18n="cardCalmWater">Calm Water</span>
+          </button>
+
+          <button type="button" id="sCardRoots" class="sensory-card-btn" onclick="openRootGuide()">
+            <span class="step-circle">🌱</span>
+            <span style="font-weight:800;" data-i18n="cardSeeRoots">See Roots</span>
+          </button>
+
+          <button type="button" id="sCardFeed" class="sensory-card-btn" onclick="applySensoryAction('feed')">
+            <span class="step-circle">🍃</span>
+            <span style="font-weight:800;" data-i18n="cardPlantFood">Plant Food</span>
+          </button>
+        </div>
+
+        <div class="live-readout-banner">
+          <span id="sensoryBannerText">Tap a card to care for Pak Choi and watch the leaves and roots respond.</span>
+          <button type="button" class="speak-icon-btn" onclick="speakSensoryBanner()" aria-label="Read feedback">🔊</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================================================
+         6. VIEW 2: DAILY SIMULATION (DAYS 1-30)
+    ===================================================================== -->
+    <section id="viewRoutine" class="two-col hidden" aria-label="Daily Simulation">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span id="routineStageTitle">Day 1 · Biji Benih (Seed)</span>
+            <button type="button" class="speak-icon-btn" onclick="speakRoutineStatus()" aria-label="Read day status">🔊</button>
+            <button type="button" class="pakchoi-guide-btn compact" onclick="openScienceGuide()">
+              <svg viewBox="0 0 40 40" width="20" height="20" aria-hidden="true">
+                <path d="M12 29 C8 22 6 14 12 9 C17 5 21 12 19 29 Z" fill="#35794d" stroke="#224930" stroke-width="1.4" />
+                <path d="M28 29 C32 22 34 14 28 9 C23 5 19 12 21 29 Z" fill="#3e8a59" stroke="#224930" stroke-width="1.4" />
+                <path d="M15 30 C14 19 16 8 20 6 C24 8 26 19 25 30 Z" fill="#f7f3e6" stroke="#4f6953" stroke-width="1.4" />
+                <path d="M17 28 C17 19 18 12 20 10 C22 12 23 19 23 28 Z" fill="#4ca066" />
+                <path d="M17 31 L14 37 M20 31 L20 38 M23 31 L26 37" stroke="#b98c56" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span data-i18n="btnPakChoi">Pak Choi</span>
+            </button>
+          </div>
+          <span id="routineHealthBadge" class="badge badge-green">Healthy · 100%</span>
+        </div>
+
+        <div id="routineChamber" class="chamber-box"></div>
+
+        <div class="sequence-5" id="fiveStageRow">
+          <div class="seq-card" data-stage="0">
+            <div class="seq-code">1</div>
+            <div class="seq-label" data-i18n="seqPrepare">Prepare</div>
+          </div>
+          <div class="seq-card active" data-stage="1">
+            <div class="seq-code">2</div>
+            <div class="seq-label" data-i18n="seqPlant">Plant</div>
+          </div>
+          <div class="seq-card" data-stage="2">
+            <div class="seq-code">3</div>
+            <div class="seq-label" data-i18n="seqWait">Grow &amp; Watch</div>
+          </div>
+          <div class="seq-card" data-stage="3">
+            <div class="seq-code">4</div>
+            <div class="seq-label" data-i18n="seqHarvest">Harvest</div>
+          </div>
+          <div class="seq-card" data-stage="4">
+            <div class="seq-code">5</div>
+            <div class="seq-label" data-i18n="seqClean">Tidy &amp; Clean</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title" data-i18n="dailyChecksTitle">Daily Checklist</span>
+          <span class="badge badge-sun" data-i18n="airGapBadge">Air Gap Safe</span>
+        </div>
+
+        <button type="button" id="chkRow1" class="check-row" onclick="completeRoutineCheck(1)">
+          <span style="display:flex; align-items:center; gap:10px;">
+            <span id="chkRing1" class="check-ring">1</span>
+            <strong data-i18n="checkTempLabel">Check Temperature</strong>
+          </span>
+          <span id="chkTempPill" class="badge badge-blue">22°C</span>
+        </button>
+
+        <button type="button" id="chkRow2" class="check-row" onclick="completeRoutineCheck(2)">
+          <span style="display:flex; align-items:center; gap:10px;">
+            <span id="chkRing2" class="check-ring">2</span>
+            <strong data-i18n="checkWaterLabel">Check Water &amp; Air Gap</strong>
+          </span>
+          <span id="chkWaterPill" class="badge badge-blue">80%</span>
+        </button>
+
+        <button type="button" id="chkRow3" class="check-row" onclick="completeRoutineCheck(3)">
+          <span style="display:flex; align-items:center; gap:10px;">
+            <span id="chkRing3" class="check-ring">3</span>
+            <strong data-i18n="checkLeafLabel">Check Leaves &amp; Roots</strong>
+          </span>
+          <span id="chkLeafPill" class="badge badge-green">Healthy</span>
+        </button>
+
+        <div class="metric-grid">
+          <div id="cardWater" class="metric-card good">
+            <div class="metric-name" data-i18n="metricWater">Water Level</div>
+            <div id="mWaterVal" class="metric-number">80%</div>
+            <div id="mAirGapHint" class="metric-hint">Air gap: 20%</div>
+          </div>
+          <div id="cardEC" class="metric-card good">
+            <div class="metric-name">EC</div>
+            <div id="mECVal" class="metric-number">1.8 mS/cm</div>
+            <div class="metric-hint">1.5 – 2.4 mS/cm</div>
+          </div>
+          <div id="cardPH" class="metric-card good">
+            <div class="metric-name">pH</div>
+            <div id="mPHVal" class="metric-number">6.0</div>
+            <div class="metric-hint">5.5 – 6.5</div>
+          </div>
+          <div id="cardTemp" class="metric-card good">
+            <div class="metric-name" data-i18n="metricTemp">Temperature</div>
+            <div id="mTempVal" class="metric-number">22°C</div>
+            <div class="metric-hint">18 – 24°C (≤ 27°C)</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-blue-soft" onclick="routineAdjustEC()">
+            <span>⚗️</span>
+            <span data-i18n="btnBalanceEC">Balance EC</span>
+          </button>
+          <button type="button" class="btn-blue-soft" onclick="routineAdjustPH()">
+            <span>🧪</span>
+            <span data-i18n="btnBalancePH">Balance pH</span>
+          </button>
+          <button type="button" class="btn-sun-soft" onclick="routineCoolTemp()">
+            <span>❄️</span>
+            <span data-i18n="btnCoolShade">Cool Shade</span>
+          </button>
+          <button type="button" class="btn-blue-soft" onclick="openAirGapGuide()">
+            <span>💨</span>
+            <span data-i18n="btnAirGapRule">Air Gap Rule</span>
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnAdvanceDay" class="btn-green" style="flex:1;" disabled onclick="advanceRoutineDay()">
+            <span>⏭</span>
+            <span id="btnAdvanceDayText" data-i18n="btnFinish3Checks">Complete 3 Checks First</span>
+          </button>
+          <button type="button" class="btn-blue-soft" onclick="resetRoutineDay1()">
+            <span>↺</span>
+            <span data-i18n="btnRestart">Restart</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. VIEW 3: SCIENCE LAB
+    ===================================================================== -->
+    <section id="viewLab" class="hidden" aria-label="Science Lab">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-i18n="labControlsTitle">Environment Controls</span>
+            <span id="labStatusBadge" class="badge badge-green">Balanced</span>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <span data-i18n="sliderWaterLabel">Water Level &amp; Air Gap</span>
+              <span id="valWaterAir" class="badge badge-green">65% Water · 35% Air</span>
+            </div>
+            <input id="sliderWater" type="range" min="10" max="95" step="1" value="65" oninput="updateScienceLab()" />
+            <div class="slider-scale">
+              <span>10%</span>
+              <span>65%</span>
+              <span>95%</span>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <span>EC</span>
+              <span id="valEC" class="badge badge-green">1.8 mS/cm</span>
+            </div>
+            <input id="sliderEC" type="range" min="0.6" max="3.2" step="0.1" value="1.8" oninput="updateScienceLab()" />
+            <div class="slider-scale">
+              <span>0.6</span>
+              <span>1.8</span>
+              <span>3.2 mS/cm</span>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <span>pH</span>
+              <span id="valPH" class="badge badge-green">6.0 pH</span>
+            </div>
+            <input id="sliderPH" type="range" min="4.5" max="7.8" step="0.1" value="6.0" oninput="updateScienceLab()" />
+            <div class="slider-scale">
+              <span>4.5</span>
+              <span>6.0</span>
+              <span>7.8</span>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <span data-i18n="sliderLightLabel">Light</span>
+              <span id="valLight" class="badge badge-green">320 PPFD</span>
+            </div>
+            <input id="sliderLight" type="range" min="80" max="600" step="10" value="320" oninput="updateScienceLab()" />
+            <div class="slider-scale">
+              <span>80</span>
+              <span>320</span>
+              <span>600 PPFD</span>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-header">
+              <span data-i18n="sliderTempLabel">Temperature</span>
+              <span id="valTemp" class="badge badge-green">22°C</span>
+            </div>
+            <input id="sliderTemp" type="range" min="15" max="34" step="1" value="22" oninput="updateScienceLab()" />
+            <div class="slider-scale">
+              <span>15°C</span>
+              <span>22°C</span>
+              <span>34°C</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-green" onclick="resetLabOptimal()">
+              <span>✓</span>
+              <span data-i18n="btnReset">Reset</span>
+            </button>
+            <button type="button" class="btn-blue-soft" onclick="recordLabLog()">
+              <span>📝</span>
+              <span data-i18n="btnLogReading">Log Reading</span>
+            </button>
+            <button type="button" class="btn-blue-soft" onclick="speakLabFindings()">
+              <span>🔊</span>
+              <span data-i18n="btnSayAgain">Say it again</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span data-i18n="labPlantResponseTitle">Plant &amp; Root Response</span>
+              <button type="button" class="pakchoi-guide-btn compact" onclick="openScienceGuide()">
+                <svg viewBox="0 0 40 40" width="20" height="20" aria-hidden="true">
+                  <path d="M12 29 C8 22 6 14 12 9 C17 5 21 12 19 29 Z" fill="#35794d" stroke="#224930" stroke-width="1.4" />
+                  <path d="M28 29 C32 22 34 14 28 9 C23 5 19 12 21 29 Z" fill="#3e8a59" stroke="#224930" stroke-width="1.4" />
+                  <path d="M15 30 C14 19 16 8 20 6 C24 8 26 19 25 30 Z" fill="#f7f3e6" stroke="#4f6953" stroke-width="1.4" />
+                  <path d="M17 28 C17 19 18 12 20 10 C22 12 23 19 23 28 Z" fill="#4ca066" />
+                  <path d="M17 31 L14 37 M20 31 L20 38 M23 31 L26 37" stroke="#b98c56" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <span data-i18n="btnPakChoi">Pak Choi</span>
+              </button>
+            </div>
+            <span class="badge badge-blue" data-i18n="liveSyncBadge">Live</span>
+          </div>
+
+          <div id="labChamber" class="chamber-box"></div>
+
+          <div id="labEffectList" class="cause-effect-list"></div>
+        </div>
+      </div>
+
+      <div class="lab-lower-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-i18n="chartTitle">Telemetry Chart</span>
+            <span class="badge badge-blue">Water · EC · pH</span>
+          </div>
+          <div class="chart-frame">
+            <canvas id="telemetryChart" aria-label="Hydroponic Telemetry Chart"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-i18n="labLogTitle">Lab Notebook</span>
+            <button type="button" class="btn-blue-soft" style="padding:5px 10px; min-height:32px; font-size:0.78rem;" onclick="clearLabLogs()" data-i18n="btnClearLog">Clear</button>
+          </div>
+          <div id="labLogList" class="log-list">
+            <div class="log-entry">Day 1 · 80% Water · EC 1.8 · pH 6.0 · 22°C</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         8. FOOTER: SOCIAL FARMING ENTERPRISE PLT
+    ===================================================================== -->
+    <footer class="footer-card" aria-label="Pak Choi Guide and Company Info">
+      <div class="company-lockup">
+        <div class="sfe-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44">
+            <path d="M12 48 C10 26 24 10 54 8 C46 28 36 42 12 48 Z" fill="#37b01e" />
+            <path d="M14 47 L42 20" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+            <text x="32" y="37" text-anchor="middle" font-size="19" font-weight="900" fill="#111822" stroke="#ffffff" stroke-width="4" paint-order="stroke">SF</text>
+            <rect x="8" y="47" width="48" height="12" rx="5" fill="#8b4513" />
+            <text x="32" y="55.5" text-anchor="middle" font-size="6.8" font-weight="800" fill="#ffffff">Social Farming</text>
+          </svg>
+        </div>
+        <div>
+          <div class="company-name">Social Farming Enterprise PLT</div>
+          <div class="company-sub" data-i18n="companyTagline">Empowering communities through sustainable farming</div>
+        </div>
+      </div>
+
+      <button type="button" class="pakchoi-guide-btn" onclick="openScienceGuide()">
+        <span>🥬</span>
+        <span data-i18n="btnPakChoiGuide">Pak Choi & Kratky Guide</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       9. MODAL DIALOG FOR PAK CHOI & KRATKY GUIDES
+  ===================================================================== -->
+  <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalHeading" class="modal-title">Guide</h2>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" id="modalSpeakBtn" class="speak-icon-btn" aria-label="Read aloud">🔊</button>
+          <button type="button" class="close-modal-btn" onclick="closeModal()" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="modalArt" style="margin-bottom:12px;"></div>
+      <div id="modalContent" class="modal-body-text"></div>
+      <div style="text-align:right;">
+        <button type="button" class="btn-green" onclick="closeModal()" data-i18n="btnClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. APPLICATION STATE, GROWTH STAGES & BILINGUAL DICTIONARY
+    ========================================================================= */
+    const GROWTH_STAGES = [
+      { stageIndex: 0, en: "Seed", bm: "Biji Benih", waterPct: 80 },
+      { stageIndex: 1, en: "Seedling", bm: "Anak Benih", waterPct: 68 },
+      { stageIndex: 2, en: "Young Plant", bm: "Pokok Muda", waterPct: 52 },
+      { stageIndex: 3, en: "Mature Pak Choi", bm: "Sayur Matang", waterPct: 34 }
+    ];
+
+    const I18N = {
+      en: {
+        headerTagline: "Kratky Hydroponics · Pak Choi Learning Studio",
+        btnSayAgain: "Say it again",
+        btnSensory: "Sensory",
+        btnSwitchAccount: "Account",
+        loginTitle: "Sign In · Kratky Lab",
+        loginSubtitle: "Choose your role and enter your ID & PIN",
+        selectRoleLabel: "1. Account Type",
+        roleStudent: "Student",
+        roleTeacher: "Teacher",
+        roleParent: "Parent",
+        userIdLabel: "2. User ID (e.g. STU-001, TCH-001, PAR-001)",
+        pinLabel: "3. 4-Digit PIN",
+        btnSignIn: "Sign In & Record Login",
+        btnGuestMode: "Guest Mode",
+        quickDemoTitle: "Quick Tap Accounts (Demo & Classroom Roster):",
+        syncSetupTitle: "Google Sheet Sync Connection",
+        syncSetupDesc: "Paste your Google Apps Script Web App URL below to automatically record logins, student progress, and teacher/parent comments into your Student Progress & Login Tracker sheet.",
+        webAppUrlLabel: "Apps Script Web App URL",
+        offlineNoteTitle: "Offline-Safe Classroom Mode:",
+        offlineNoteBody: "Even when no URL is set or classroom Wi-Fi is offline, all logins, login counts, progress, and comments are saved safely on this device and queued to sync.",
+        btnSaveSyncUrl: "Save & Sync Now",
+        syncReadyLocal: "Saved & Ready",
+        syncingSheet: "Syncing to Sheet...",
+        syncDoneSheet: "Synced to Google Sheet",
+        btnSyncNow: "Sync Progress",
+        btnSheetLink: "Sheet Link",
+        btnLogout: "Logout",
+        syncKeyLabel: "Sync Key (admin only)",
+        sensoryTitle: "Sensory Settings",
+        calmModeBadge: "Calm Support",
+        optAutoSpeak: "Auto Voice",
+        optSoundHints: "Soft Chimes",
+        optGentleMotion: "Calm Motion",
+        optHighContrast: "High Contrast",
+        optLargeText: "Large Text",
+        nowThenLabel: "Routine",
+        nowTag: "Now",
+        thenTag: "Then",
+        schedStart: "Start",
+        schedNow: "Now",
+        schedGoal: "Next",
+        stageSeed: "Seed",
+        tabSensory: "Sensory Play",
+        tabRoutine: "Daily Simulation",
+        tabLab: "Science Lab",
+        btnPrevStage: "Earlier",
+        btnNextStage: "Next Stage",
+        sensoryCareTitle: "Plant Care Cards",
+        tapToHelp: "Tap to Help",
+        cardWarmLight: "Warm Light",
+        cardCalmWater: "Calm Water",
+        cardSeeRoots: "See Roots",
+        cardPlantFood: "Plant Food",
+        seqPrepare: "Prepare",
+        seqPlant: "Plant",
+        seqWait: "Grow & Watch",
+        seqHarvest: "Harvest",
+        seqClean: "Tidy & Clean",
+        dailyChecksTitle: "Daily Checklist",
+        airGapBadge: "Air Gap Safe",
+        checkTempLabel: "Check Temperature",
+        checkWaterLabel: "Check Water & Air Gap",
+        checkLeafLabel: "Check Leaves & Roots",
+        metricWater: "Water Level",
+        metricTemp: "Temperature",
+        btnBalanceEC: "Balance EC",
+        btnBalancePH: "Balance pH",
+        btnCoolShade: "Cool Shade",
+        btnAirGapRule: "Air Gap Rule",
+        btnFinish3Checks: "Complete 3 Checks First",
+        btnAdvanceDay: "Next Day",
+        btnHarvestDay30: "Harvest Day 30",
+        btnRestart: "Restart",
+        labControlsTitle: "Environment Controls",
+        sliderWaterLabel: "Water Level & Air Gap",
+        sliderLightLabel: "Light",
+        sliderTempLabel: "Temperature",
+        btnReset: "Reset",
+        btnLogReading: "Log Reading",
+        labPlantResponseTitle: "Plant & Root Response",
+        liveSyncBadge: "Live",
+        chartTitle: "Telemetry Chart",
+        labLogTitle: "Lab Notebook",
+        btnClearLog: "Clear",
+        btnPakChoi: "Pak Choi",
+        btnPakChoiGuide: "Pak Choi & Kratky Guide",
+        portalOverviewTitle: "Learning Progress & Login Summary",
+        kpiLogins: "Total Logins",
+        kpiDay: "Simulation Day",
+        kpiHealth: "Plant Health",
+        kpiStage: "Current Stage",
+        linkedStudentsLabel: "Linked Students",
+        tapRowHint: "Tap a student to view & comment",
+        colStudent: "Student",
+        colLogins: "Logins",
+        colDay: "Day",
+        colHealth: "Health",
+        colMetrics: "Metrics",
+        statSensory: "Sensory Play",
+        statSim: "Daily Simulation",
+        statLab: "Science Lab",
+        statParentLink: "Parent / Teacher Link",
+        btnPushToSheet: "Save Progress to Google Sheet",
+        btnReadProgress: "Read Progress Aloud",
+        commentsPanelTitle: "Teacher & Parent Feedback",
+        commentTopicLabel: "Activity Mode",
+        writeCommentLabel: "Write Encouraging Feedback",
+        btnPostComment: "Post Comment",
+        studentCommentHint: "Messages from your teacher and parents appear below. Tap the speaker icon to listen!",
+        companyTagline: "Empowering communities through sustainable farming",
+        btnClose: "Close"
+      },
+      bm: {
+        headerTagline: "Hidroponik Kratky · Studio Pembelajaran Pak Choi",
+        btnSayAgain: "Ulang suara",
+        btnSensory: "Deria",
+        btnSwitchAccount: "Akaun",
+        loginTitle: "Log Masuk · Kratky Lab",
+        loginSubtitle: "Pilih peranan anda dan masukkan ID & PIN",
+        selectRoleLabel: "1. Jenis Akaun",
+        roleStudent: "Pelajar",
+        roleTeacher: "Guru",
+        roleParent: "Ibu Bapa",
+        userIdLabel: "2. ID Pengguna (cth. STU-001, TCH-001, PAR-001)",
+        pinLabel: "3. PIN 4-Digit",
+        btnSignIn: "Log Masuk & Rekod Kehadiran",
+        btnGuestMode: "Mod Tetamu",
+        quickDemoTitle: "Akaun Pantas (Senarai Demo & Kelas):",
+        syncSetupTitle: "Sambungan Google Sheet",
+        syncSetupDesc: "Tampal URL Google Apps Script Web App anda di bawah untuk merekod log masuk, kemajuan pelajar, dan komen guru/ibu bapa terus ke Google Sheet.",
+        webAppUrlLabel: "URL Web App Apps Script",
+        offlineNoteTitle: "Mod Kelas Selamat Luar Talian:",
+        offlineNoteBody: "Walaupun tiada URL ditetapkan atau Wi-Fi terputus, semua log masuk, bilangan log masuk, kemajuan dan komen disimpan pada peranti ini.",
+        btnSaveSyncUrl: "Simpan & Segerak Sekarang",
+        syncReadyLocal: "Disimpan & Sedia",
+        syncingSheet: "Menyegerak ke Sheet...",
+        syncDoneSheet: "Disegerak ke Google Sheet",
+        btnSyncNow: "Segerak Kemajuan",
+        btnSheetLink: "Pautan Sheet",
+        btnLogout: "Log Keluar",
+        syncKeyLabel: "Kunci Segerak (pentadbir sahaja)",
+        sensoryTitle: "Tetapan Deria",
+        calmModeBadge: "Sokongan Tenang",
+        optAutoSpeak: "Suara Automatik",
+        optSoundHints: "Bunyi Lembut",
+        optGentleMotion: "Gerakan Tenang",
+        optHighContrast: "Kontras Tinggi",
+        optLargeText: "Teks Besar",
+        nowThenLabel: "Rutin",
+        nowTag: "Sekarang",
+        thenTag: "Kemudian",
+        schedStart: "Mula",
+        schedNow: "Sekarang",
+        schedGoal: "Seterusnya",
+        stageSeed: "Biji Benih",
+        tabSensory: "Main Deria",
+        tabRoutine: "Simulasi Harian",
+        tabLab: "Makmal Sains",
+        btnPrevStage: "Sebelum",
+        btnNextStage: "Peringkat Seterusnya",
+        sensoryCareTitle: "Kad Penjagaan Pokok",
+        tapToHelp: "Sentuh untuk Bantu",
+        cardWarmLight: "Cahaya Hangat",
+        cardCalmWater: "Air Tenang",
+        cardSeeRoots: "Lihat Akar",
+        cardPlantFood: "Baja Pokok",
+        seqPrepare: "Sedia",
+        seqPlant: "Tanam",
+        seqWait: "Tunggu & Perhati",
+        seqHarvest: "Tuai",
+        seqClean: "Kemas & Bersih",
+        dailyChecksTitle: "Senarai Semak Harian",
+        airGapBadge: "Ruang Udara Selamat",
+        checkTempLabel: "Semak Suhu",
+        checkWaterLabel: "Semak Air & Ruang Udara",
+        checkLeafLabel: "Semak Daun & Akar",
+        metricWater: "Paras Air",
+        metricTemp: "Suhu",
+        btnBalanceEC: "Seimbang EC",
+        btnBalancePH: "Seimbang pH",
+        btnCoolShade: "Teduh Sejuk",
+        btnAirGapRule: "Peraturan Ruang Udara",
+        btnFinish3Checks: "Lengkapkan 3 Semakan Dulu",
+        btnAdvanceDay: "Hari Seterusnya",
+        btnHarvestDay30: "Tuai Hari 30",
+        btnRestart: "Mula Semula",
+        labControlsTitle: "Kawalan Persekitaran",
+        sliderWaterLabel: "Paras Air & Ruang Udara",
+        sliderLightLabel: "Cahaya",
+        sliderTempLabel: "Suhu",
+        btnReset: "Tetap Semula",
+        btnLogReading: "Catat Bacaan",
+        labPlantResponseTitle: "Tindak Balas Daun & Akar",
+        liveSyncBadge: "Langsung",
+        chartTitle: "Carta Telemetri",
+        labLogTitle: "Buku Nota Makmal",
+        btnClearLog: "Padam",
+        btnPakChoi: "Pak Choi",
+        btnPakChoiGuide: "Panduan Pak Choi & Kratky",
+        portalOverviewTitle: "Ringkasan Kemajuan & Log Masuk",
+        kpiLogins: "Jumlah Log Masuk",
+        kpiDay: "Hari Simulasi",
+        kpiHealth: "Kesihatan Pokok",
+        kpiStage: "Peringkat Semasa",
+        linkedStudentsLabel: "Pelajar Terpaut",
+        tapRowHint: "Sentuh pelajar untuk lihat & komen",
+        colStudent: "Pelajar",
+        colLogins: "Log Masuk",
+        colDay: "Hari",
+        colHealth: "Kesihatan",
+        colMetrics: "Metrik",
+        statSensory: "Main Deria",
+        statSim: "Simulasi Harian",
+        statLab: "Makmal Sains",
+        statParentLink: "Pautan Ibu Bapa / Guru",
+        btnPushToSheet: "Simpan Kemajuan ke Google Sheet",
+        btnReadProgress: "Baca Kemajuan",
+        commentsPanelTitle: "Maklum Balas Guru & Ibu Bapa",
+        commentTopicLabel: "Mod Aktiviti",
+        writeCommentLabel: "Tulis Komen Galakan",
+        btnPostComment: "Hantar Komen",
+        studentCommentHint: "Mesej daripada guru dan ibu bapa anda dipaparkan di bawah. Sentuh ikon pembesar suara untuk mendengar!",
+        companyTagline: "Empowering communities through sustainable farming",
+        btnClose: "Tutup"
+      }
+    };
+
+    /* =========================================================================
+       1B. BUILT-IN ROSTER, PROGRESS & COMMENT STORE (MIRRORS GOOGLE SHEET)
+    ========================================================================= */
+    const STORAGE_KEY = "kratky_lab_sumuni_v2";
+
+    const appState = {
+      lang: "en",
+      tab: "sensory",
+      options: {
+        autoSpeak: false,
+        soundHints: true,
+        gentleMotion: false,
+        highContrast: false,
+        largeText: false
+      },
+      sensory: {
+        stageIdx: 0,
+        waterGood: true,
+        lightGood: true,
+        feedGood: true,
+        focusPart: "",
+        bannerText: ""
+      },
+      routine: {
+        day: 1,
+        water: 80,
+        ec: 1.8,
+        ph: 6.0,
+        temp: 22,
+        checks: [false, false, false],
+        health: 100,
+        history: [{ day: 1, water: 80, ec: 1.8, ph: 6.0 }]
+      },
+      lab: {
+        water: 65,
+        ec: 1.8,
+        ph: 6.0,
+        light: 320,
+        temp: 22
+      },
+      logs: [
+        "Day 1 · 80% Water · EC 1.8 · pH 6.0 · 22°C"
+      ]
+    };
+
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function t(key) {
+      const dict = I18N[appState.lang] || I18N.en;
+      return dict[key] || I18N.en[key] || key;
+    }
+
+    function nowTimestamp() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // No tracking: only interface preferences are remembered on this device.
+    function saveLocalStore() {
+      try {
+        const payload = {
+          options: appState.options,
+          lang: appState.lang
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function loadLocalStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.options) Object.assign(appState.options, parsed.options);
+        if (parsed.lang) appState.lang = parsed.lang;
+      } catch (_) {}
+    }
+
+    /* =========================================================================
+       2. SOFT WEB AUDIO CHIMES & SPEECH SYNTHESIS
+    ========================================================================= */
+    let audioCtx = null;
+    function playSoftChime(kind) {
+      if (!appState.options.soundHints) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const freq = kind === "complete" ? 587.33 : 440;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.04, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      } catch (_) {}
+    }
+
+    function speakText(text, force = false) {
+      if (!text) return;
+      if (!force && !appState.options.autoSpeak) return;
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(String(text));
+        utter.lang = appState.lang === "bm" ? "ms-MY" : "en-US";
+        utter.rate = 0.94;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function speakCurrentScreen() {
+      if (appState.tab === "sensory") speakSensoryBanner();
+      else if (appState.tab === "routine") speakRoutineStatus();
+      else if (appState.tab === "lab") speakLabFindings();
+    }
+
+    /* =========================================================================
+       3. UNIFIED HAND-CRAFTED PAK CHOI & ROOT SVG RENDERER (ALL 3 TABS)
+    ========================================================================= */
+    function renderUnifiedKratkyPlant(cfg) {
+      const stage = Math.max(0, Math.min(3, Number(cfg.stage) || 0));
+      const waterPct = Math.max(
+        5,
+        Math.min(96, Number.isFinite(Number(cfg.waterPct)) ? Number(cfg.waterPct) : 58)
+      );
+      const ec = Number.isFinite(Number(cfg.ec)) ? Number(cfg.ec) : 1.8;
+      const ph = Number.isFinite(Number(cfg.ph)) ? Number(cfg.ph) : 6.0;
+      const light = Number.isFinite(Number(cfg.light)) ? Number(cfg.light) : 320;
+      const temp = Number.isFinite(Number(cfg.temp)) ? Number(cfg.temp) : 22;
+      const mood = cfg.mood || "healthy";
+      const focusPart = cfg.focusPart || "";
+      const isBm = appState.lang === "bm";
+
+      const lidY = 114;
+      const floorY = 252;
+      const chamberH = floorY - lidY;
+      const liquidH = (waterPct / 100) * chamberH;
+      const waterTopY = floorY - liquidH;
+      const airGapH = Math.max(0, waterTopY - lidY);
+
+      const isEtiolated = light < 200 || mood === "low_light";
+      const stemStretch = isEtiolated ? 1.22 : 1.0;
+      const isDrooping =
+        temp > 27 ||
+        waterPct < 15 ||
+        (waterPct > 85 && stage >= 1) ||
+        mood === "wilted" ||
+        mood === "low_water" ||
+        mood === "high_water";
+      const droopAngle = isDrooping ? 12 : 0;
+
+      let bladeMain = "#2f7d49";
+      let bladeLight = "#4ea85e";
+      let bladeInner = "#3d9756";
+      let petioleFill = "#eef6e6";
+      let petioleStroke = "#3f7048";
+      let marginBurn = false;
+      let chlorosis = false;
+
+      if (ec < 1.5 || mood === "pale") {
+        bladeMain = "#87ad52";
+        bladeLight = "#accf6e";
+        bladeInner = "#98be5f";
+      } else if (ec > 2.4 || ph < 5.3 || mood === "high_ec") {
+        bladeMain = "#2b5e3c";
+        bladeLight = "#46855b";
+        marginBurn = true;
+      }
+
+      if (ph > 6.5) {
+        chlorosis = true;
+        bladeMain = "#b8ab3d";
+        bladeLight = "#d4c855";
+        bladeInner = "#c4b647";
+      }
+
+      if (isEtiolated) {
+        bladeMain = "#7ba856";
+        bladeLight = "#a3cc77";
+      }
+
+      if (temp > 27 || mood === "wilted") {
+        bladeMain = "#678f48";
+        bladeLight = "#8eb565";
+      }
+
+      const rootStressed =
+        (waterPct > 85 && stage >= 1) ||
+        waterPct < 15 ||
+        ph < 5.1 ||
+        ph > 7.2 ||
+        ec > 2.6 ||
+        temp > 28;
+
+      const rootMain = rootStressed ? "#a87c4c" : "#e6c99e";
+      const rootMid = rootStressed ? "#8a6038" : "#caa476";
+      const rootOutline = rootStressed ? "#6b4a2a" : "#9b754c";
+
+      const rootProfiles = [
+        { reach: 163, mains: 1, laterals: false, outline: 2.4, core: 1.4 },
+        { reach: 190, mains: 3, laterals: false, outline: 3.1, core: 1.8 },
+        { reach: 221, mains: 4, laterals: true, outline: 3.8, core: 2.2 },
+        { reach: 246, mains: 4, laterals: true, outline: 4.4, core: 2.5 }
+      ];
+      const rootProfile = rootProfiles[stage];
+      const rootReachY = Math.min(246, Math.max(rootProfile.reach, waterTopY + 12));
+      const midRootY = Math.round((142 + rootReachY) / 2);
+
+      const rootSpan = Math.max(16, rootReachY - 140);
+      const rootY1 = Math.round(140 + rootSpan * 0.42);
+      const rootY2 = Math.round(140 + rootSpan * 0.78);
+      const rootPaths = [
+        `M106 140 C101 ${rootY1} 95 ${rootY2} 88 ${rootReachY}`,
+        `M114 140 C112 ${rootY1 + 2} 110 ${rootY2 + 2} 108 ${rootReachY + 2}`,
+        `M122 140 C124 ${rootY1 + 2} 127 ${rootY2 + 2} 130 ${rootReachY + 2}`,
+        `M130 140 C135 ${rootY1} 143 ${rootY2} 150 ${rootReachY}`
+      ].slice(0, rootProfile.mains);
+
+      const lateralY = Math.round(140 + rootSpan * 0.5);
+      const lateralEndY = Math.round(140 + rootSpan * 0.84);
+      const lateralPaths = rootProfile.laterals
+        ? [
+            `M101 ${lateralY} C93 ${lateralY + 9} 85 ${lateralEndY - 8} 80 ${lateralEndY}`,
+            `M135 ${lateralY} C143 ${lateralY + 9} 151 ${lateralEndY - 8} 156 ${lateralEndY}`
+          ]
+        : [];
+
+      const rootOutlineMarkup = rootPaths
+        .map((d) => `<path d="${d}" />`)
+        .concat(lateralPaths.map((d) => `<path d="${d}" stroke-width="${Math.max(2, rootProfile.outline * 0.72)}" />`))
+        .join("");
+      const rootCoreMarkup = rootPaths
+        .map((d) => `<path d="${d}" />`)
+        .concat(lateralPaths.map((d) => `<path d="${d}" stroke-width="${Math.max(1.2, rootProfile.core * 0.68)}" />`))
+        .join("");
+      const rootHairMarkup = rootProfile.mains >= 3
+        ? `<g stroke="${rootMid}" stroke-width="1.5">
+            <line x1="103" y1="${140 + Math.round(rootSpan * 0.14)}" x2="93" y2="${136 + Math.round(rootSpan * 0.12)}" />
+            <line x1="101" y1="${140 + Math.round(rootSpan * 0.3)}" x2="90" y2="${137 + Math.round(rootSpan * 0.28)}" />
+            <line x1="133" y1="${140 + Math.round(rootSpan * 0.14)}" x2="143" y2="${136 + Math.round(rootSpan * 0.12)}" />
+            <line x1="135" y1="${140 + Math.round(rootSpan * 0.3)}" x2="146" y2="${137 + Math.round(rootSpan * 0.28)}" />
+           </g>`
+        : "";
+
+      const marginStrokeAttr = marginBurn
+        ? 'stroke="#b86e28" stroke-width="2.3"'
+        : 'stroke="#234f32" stroke-width="1.4"';
+
+      // Hand-crafted pak choi leaves, drawn from real references:
+      // cotyledon seedlings -> low true leaves -> thick white spoon
+      // petioles in an upright vase rosette -> broad spoon blades with
+      // a pale midrib, side veins and a gently wavy margin. No two
+      // leaves share the same angle, length, bend or vein phase.
+      const _r1 = (n) => Math.round(n * 10) / 10;
+      function _smoothPath(pts) {
+        if (pts.length < 2) return "";
+        let d = "M" + _r1(pts[0][0]) + " " + _r1(pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const xc = (pts[i][0] + pts[i + 1][0]) / 2;
+          const yc = (pts[i][1] + pts[i + 1][1]) / 2;
+          d += " Q" + _r1(pts[i][0]) + " " + _r1(pts[i][1]) + " " + _r1(xc) + " " + _r1(yc);
+        }
+        const last = pts[pts.length - 1];
+        d += " L" + _r1(last[0]) + " " + _r1(last[1]);
+        return d;
+      }
+      function _leaf(opts) {
+        const L = opts.len, petW = opts.petW, bladeW = opts.bladeW;
+        const petT = opts.petT, bend = opts.bend || 0, phase = opts.phase || 0;
+        const cx = (t) => bend * t * t;
+        const cy = (t) => -L * t;
+        const halfW = (t) => {
+          let w;
+          if (t < petT) {
+            const u = t / petT;
+            w = petW * (0.62 + 0.72 * u);
+          } else {
+            const u = (t - petT) / (1 - petT);
+            const bell = Math.sin(Math.PI * (0.15 + 0.55 * u));
+            const taper = u < 0.8 ? 1 : 1 - 0.55 * Math.pow((u - 0.8) / 0.2, 1.5);
+            w = bladeW * (0.30 + 0.70 * Math.pow(Math.max(0, bell), 0.7)) * taper;
+          }
+          const wav = t >= petT ? 1 + 0.045 * Math.sin(t * 26 + phase) : 1;
+          return Math.max(0.8, (w / 2) * wav);
+        };
+        const ts = [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.92, 1];
+        const left = ts.map((t) => [cx(t) - halfW(t), cy(t)]);
+        const right = ts.slice().reverse().map((t) => [cx(t) + halfW(t), cy(t)]);
+        const bladeD = _smoothPath(left.concat(right)) + " Z";
+        const petTs = [0, 0.25, 0.5, 0.75, 1];
+        const petLeft = petTs.map((u) => { const t = u * petT; return [cx(t) - halfW(t), cy(t)]; });
+        const petRight = petTs.slice().reverse().map((u) => { const t = u * petT; return [cx(t) + halfW(t), cy(t)]; });
+        const petD = _smoothPath(petLeft.concat(petRight)) + " Z";
+        const midD = _smoothPath(ts.map((t) => [cx(t), cy(t)]));
+        let veins = "";
+        [0.58, 0.7, 0.81, 0.9].forEach((t) => {
+          const mx = cx(t), my = cy(t), hw = halfW(t) * 0.78;
+          veins += '<path d="M' + _r1(mx) + " " + _r1(my) + " Q" + _r1(mx + hw * 0.55) + " " + _r1(my - L * 0.045) + " " + _r1(mx + hw) + " " + _r1(my - L * 0.085) + '" />';
+          veins += '<path d="M' + _r1(mx) + " " + _r1(my) + " Q" + _r1(mx - hw * 0.55) + " " + _r1(my - L * 0.045) + " " + _r1(mx - hw) + " " + _r1(my - L * 0.085) + '" />';
+        });
+        return '<g transform="rotate(' + (opts.angle || 0) + ')">' +
+          '<path d="' + bladeD + '" fill="' + opts.fill + '" ' + marginStrokeAttr + " />" +
+          '<path d="' + petD + '" fill="' + petioleFill + '" stroke="' + petioleStroke + '" stroke-width="1.1" />' +
+          '<path d="' + midD + '" stroke="' + petioleFill + '" stroke-width="' + Math.max(1.4, _r1(petW * 0.22)) + '" stroke-linecap="round" fill="none" opacity="0.55" />' +
+          '<g stroke="' + (opts.vein || "#1e5631") + '" stroke-width="0.8" fill="none" opacity="0.22">' + veins + "</g>" +
+          "</g>";
+      }
+      function _rosette(specs) {
+        return specs.map((s) => _leaf({
+          angle: s.angle + (s.angle < -40 ? -droopAngle : s.angle > 40 ? droopAngle : 0),
+          len: s.len, petW: s.petW, bladeW: s.bladeW, petT: s.petT,
+          bend: s.bend, fill: s.fill, phase: s.phase
+        })).join("");
+      }
+
+      let foliageSvg = "";
+      if (stage === 0) {
+        foliageSvg = `
+          <g transform="translate(118, 102) scale(1, ${stemStretch})">
+            <g class="leaf-sway">
+              <path d="M0 2 L0 -17" stroke="${petioleStroke}" stroke-width="2.6" stroke-linecap="round" />
+              <g transform="rotate(-38 0 -17)">
+                <path d="M0 -17 C-15 -24 -23 -16 -15 -9 C-8 -3 -1 -9 0 -17 Z" fill="${bladeLight}" ${marginStrokeAttr} />
+              </g>
+              <g transform="rotate(34 0 -17)">
+                <path d="M0 -17 C15 -24 23 -16 15 -9 C8 -3 1 -9 0 -17 Z" fill="${bladeMain}" ${marginStrokeAttr} />
+              </g>
+              <g transform="translate(1 -15)">
+                ${_leaf({ angle: -7, len: 42, petW: 5.5, bladeW: 22, petT: 0.32, bend: 3, fill: bladeInner, phase: 1.2 })}
+              </g>
+            </g>
+          </g>
+        `;
+      } else if (stage === 1) {
+        foliageSvg = `
+          <g transform="translate(118, 102) scale(1, ${stemStretch})">
+            <g class="leaf-sway">
+              ${_rosette([
+                { angle: -10, len: 52, petW: 6,   bladeW: 24, petT: 0.34, bend: -2, fill: bladeLight, phase: 4.1 },
+                { angle: 12,  len: 54, petW: 6,   bladeW: 24, petT: 0.34, bend: 3,  fill: bladeMain,  phase: 2.6 },
+                { angle: -36, len: 54, petW: 6.5, bladeW: 26, petT: 0.35, bend: -5, fill: bladeMain,  phase: 1.7 },
+                { angle: 38,  len: 52, petW: 6,   bladeW: 24, petT: 0.34, bend: 6,  fill: bladeLight, phase: 5.3 },
+                { angle: -64, len: 50, petW: 6,   bladeW: 24, petT: 0.33, bend: -9, fill: bladeInner, phase: 0.4 },
+                { angle: 70,  len: 48, petW: 5.5, bladeW: 22, petT: 0.32, bend: 10, fill: bladeMain,  phase: 3.2 }
+              ])}
+            </g>
+          </g>
+        `;
+      } else if (stage === 2) {
+        foliageSvg = `
+          <g transform="translate(118, 102) scale(1, ${stemStretch})">
+            <g class="leaf-sway">
+              ${_rosette([
+                { angle: -8,  len: 82, petW: 8,   bladeW: 40, petT: 0.34, bend: -2,  fill: bladeLight, phase: 1.4 },
+                { angle: 14,  len: 84, petW: 8.5, bladeW: 42, petT: 0.35, bend: 3,   fill: bladeMain,  phase: 4.6 },
+                { angle: -30, len: 80, petW: 8.5, bladeW: 42, petT: 0.35, bend: -5,  fill: bladeMain,  phase: 2.2 },
+                { angle: 38,  len: 78, petW: 8,   bladeW: 40, petT: 0.34, bend: 6,   fill: bladeLight, phase: 3.8 },
+                { angle: -56, len: 72, petW: 8,   bladeW: 38, petT: 0.33, bend: -10, fill: bladeInner, phase: 0.9 },
+                { angle: 62,  len: 70, petW: 7.5, bladeW: 36, petT: 0.32, bend: 11,  fill: bladeMain,  phase: 5.5 }
+              ])}
+            </g>
+          </g>
+        `;
+      } else {
+        foliageSvg = `
+          <g transform="translate(118, 102) scale(1, ${stemStretch})">
+            <g class="leaf-sway">
+              ${_rosette([
+                { angle: -6,  len: 100, petW: 11.5, bladeW: 50, petT: 0.42, bend: -2,  fill: bladeLight, phase: 2.9 },
+                { angle: 10,  len: 98,  petW: 11,   bladeW: 48, petT: 0.41, bend: 3,   fill: bladeInner, phase: 4.3 },
+                { angle: -24, len: 96,  petW: 10.5, bladeW: 50, petT: 0.36, bend: -5,  fill: bladeMain,  phase: 5.7 },
+                { angle: 26,  len: 94,  petW: 10,   bladeW: 47, petT: 0.35, bend: 5,   fill: bladeLight, phase: 1.9 },
+                { angle: -44, len: 92,  petW: 10,   bladeW: 46, petT: 0.34, bend: -9,  fill: bladeLight, phase: 2.0 },
+                { angle: 46,  len: 90,  petW: 9.5,  bladeW: 44, petT: 0.34, bend: 9,   fill: bladeMain,  phase: 4.9 },
+                { angle: -62, len: 84,  petW: 9.5,  bladeW: 42, petT: 0.33, bend: -13, fill: bladeInner, phase: 3.4 },
+                { angle: 64,  len: 82,  petW: 9,    bladeW: 40, petT: 0.32, bend: 13,  fill: bladeMain,  phase: 0.6 }
+              ])}
+            </g>
+          </g>
+        `;
+      }
+
+      const sunRadius = light < 200 ? 11 : light > 480 ? 18 : 15;
+      const sunOpacity = light < 140 ? 0.35 : 0.92;
+      const showMineralDots = ec >= 1.5 && waterPct > 15;
+
+      const lblLeaves = isBm ? "Daun Hijau" : "Green Leaves";
+      const lblStems = isBm ? "Batang Putih" : "Spoon Stems";
+      const lblAirGap = isBm
+        ? `Ruang Udara (${Math.round(100 - waterPct)}%)`
+        : `Air Gap (${Math.round(100 - waterPct)}%)`;
+      const lblRootsWater = isBm
+        ? `Akar & Air (${Math.round(waterPct)}%)`
+        : `Roots & Water (${Math.round(waterPct)}%)`;
+
+      const hlLeaves = focusPart === "light" ? "#c98a1c" : "#2f7d49";
+      const hlRoots = focusPart === "roots" ? "#7d64a8" : "#6f4e2c";
+      const hlWater = focusPart === "water" || focusPart === "feed" ? "#246fa3" : "#2f8fc2";
+
+      const leafTargetY = stage === 0 ? 82 : stage === 1 ? 62 : 48;
+      const stemTargetY = stage === 0 ? 94 : 88;
+      const airArrowY = Math.max(124, Math.min(232, Math.round(lidY + Math.max(14, airGapH * 0.52))));
+      const rootArrowY = Math.max(158, Math.min(242, midRootY));
+
+      return `
+        <svg class="plant-svg" viewBox="0 -14 420 284" role="img" aria-label="Pak Choi Kratky plant, stems, water level, and cream-brown roots">
+          <g opacity="${sunOpacity}">
+            <circle cx="32" cy="30" r="${sunRadius}" fill="#f2c45a" stroke="#d49a24" stroke-width="1.5" />
+            <polygon points="45,38 106,82 88,90 38,46" fill="#fde8b2" opacity="0.55" />
+          </g>
+
+          ${foliageSvg}
+
+          <path d="M44 110 H192 L183 248 C182 253 178 256 172 256 H64 C58 256 54 253 53 248 Z"
+                fill="#8c5a32" stroke="#5b381c" stroke-width="2.8" />
+
+          <rect x="52" y="114" width="132" height="138" rx="7" fill="#f5f9fd" stroke="#b8d0e6" stroke-width="1.5" />
+
+          <rect x="52" y="${waterTopY}" width="132" height="${Math.max(3, floorY - waterTopY)}" rx="4" fill="#3496cc" opacity="0.78" />
+          <line x1="52" y1="${waterTopY}" x2="184" y2="${waterTopY}" stroke="#1c6491" stroke-width="2.4" />
+
+          ${showMineralDots && liquidH > 24 ? `
+            <g fill="#ffffff" opacity="0.72">
+              <circle cx="74" cy="${Math.min(244, waterTopY + 14)}" r="2" />
+              <circle cx="162" cy="${Math.min(244, waterTopY + 18)}" r="2.2" />
+              <circle cx="88" cy="${Math.min(244, floorY - 12)}" r="1.8" />
+              <circle cx="150" cy="${Math.min(244, floorY - 10)}" r="2" />
+            </g>
+          ` : ""}
+
+          <g fill="none" stroke-linecap="round">
+            <g stroke="${rootOutline}" stroke-width="${rootProfile.outline}">${rootOutlineMarkup}</g>
+            <g stroke="${rootMain}" stroke-width="${rootProfile.core}">${rootCoreMarkup}</g>
+            ${rootHairMarkup}
+          </g>
+
+          <rect x="38" y="104" width="160" height="9" rx="4.5" fill="#6b4222" />
+          <path d="M94 104 H142 L137 140 H99 Z" fill="#2c3845" stroke="#1a222b" stroke-width="2" />
+          <rect x="107" y="95" width="22" height="14" rx="4" fill="#edf2f7" stroke="#9fb1c4" stroke-width="1.4" />
+          <circle cx="101" cy="102" r="4.5" fill="#b56740" />
+          <circle cx="135" cy="102" r="4.5" fill="#b56740" />
+
+          <g>
+            <line x1="224" y1="44" x2="128" y2="${leafTargetY}" stroke="${hlLeaves}" stroke-width="2" stroke-dasharray="3 2" />
+            <circle cx="128" cy="${leafTargetY}" r="3.5" fill="${hlLeaves}" />
+            <rect x="224" y="29" width="188" height="28" rx="8" fill="#ffffff" stroke="${hlLeaves}" stroke-width="1.6" />
+            <text x="234" y="47" font-size="11.5" font-weight="800" fill="#22303f">🍃 ${lblLeaves}</text>
+          </g>
+
+          <g>
+            <line x1="224" y1="96" x2="124" y2="${stemTargetY}" stroke="#4b6b50" stroke-width="2" stroke-dasharray="3 2" />
+            <circle cx="124" cy="${stemTargetY}" r="3.5" fill="#4b6b50" />
+            <rect x="224" y="81" width="188" height="28" rx="8" fill="#ffffff" stroke="#8ba38e" stroke-width="1.6" />
+            <text x="234" y="99" font-size="11.5" font-weight="800" fill="#22303f">🌱 ${lblStems}</text>
+          </g>
+
+          <g>
+            <line x1="224" y1="152" x2="174" y2="${airArrowY}" stroke="${hlWater}" stroke-width="2" stroke-dasharray="3 2" />
+            <circle cx="174" cy="${airArrowY}" r="3.5" fill="${hlWater}" />
+            <rect x="224" y="137" width="188" height="28" rx="8" fill="#ffffff" stroke="${hlWater}" stroke-width="1.6" />
+            <text x="234" y="155" font-size="11.5" font-weight="800" fill="#22303f">💨 ${lblAirGap}</text>
+          </g>
+
+          <g>
+            <line x1="224" y1="212" x2="136" y2="${rootArrowY}" stroke="${hlRoots}" stroke-width="2" stroke-dasharray="3 2" />
+            <circle cx="136" cy="${rootArrowY}" r="3.5" fill="${hlRoots}" />
+            <rect x="224" y="197" width="188" height="28" rx="8" fill="#ffffff" stroke="${hlRoots}" stroke-width="1.6" />
+            <text x="234" y="215" font-size="11.5" font-weight="800" fill="#22303f">💧 ${lblRootsWater}</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       4. VIEW 1: SENSORY PLAY
+    ========================================================================= */
+    function renderSensoryTab() {
+      const st = appState.sensory;
+      const stageObj = GROWTH_STAGES[st.stageIdx] || GROWTH_STAGES[0];
+
+      const headingEl = byId("sensoryStageHeading");
+      if (headingEl) {
+        headingEl.textContent = appState.lang === "bm"
+          ? `${stageObj.bm} · ${stageObj.en}`
+          : `${stageObj.en} · ${stageObj.bm}`;
+      }
+
+      const allGood = st.waterGood && st.lightGood && st.feedGood;
+      const moodPill = byId("sensoryMoodPill");
+      if (moodPill) {
+        moodPill.className = allGood ? "badge badge-green" : "badge badge-warn";
+        moodPill.textContent = allGood
+          ? (appState.lang === "bm" ? "Tenang & Sihat" : "Calm & Leafy")
+          : (appState.lang === "bm" ? "Perlukan Bantuan" : "Needs Care");
+      }
+
+      setNeedTile("tileWaterNeed", "markWaterNeed", "descWaterNeed", st.waterGood,
+        appState.lang === "bm" ? "Air & Ruang Udara Baik" : "Air & Water OK",
+        appState.lang === "bm" ? "Tambah Air Tenang" : "Add Calm Water");
+
+      setNeedTile("tileLightNeed", "markLightNeed", "descLightNeed", st.lightGood,
+        appState.lang === "bm" ? "Cahaya Lembut" : "Bright & Gentle",
+        appState.lang === "bm" ? "Buka Cahaya Hangat" : "Add Warm Light");
+
+      setNeedTile("tileFeedNeed", "markFeedNeed", "descFeedNeed", st.feedGood,
+        appState.lang === "bm" ? "Baja Seimbang" : "Steady Mix",
+        appState.lang === "bm" ? "Beri Baja Pokok" : "Add Plant Food");
+
+      let mood = "healthy";
+      if (!st.waterGood) mood = "low_water";
+      else if (!st.lightGood) mood = "low_light";
+      else if (!st.feedGood) mood = "pale";
+
+      const chamber = byId("sensoryChamber");
+      if (chamber) {
+        chamber.innerHTML = renderUnifiedKratkyPlant({
+          stage: st.stageIdx,
+          waterPct: st.waterGood ? stageObj.waterPct : Math.max(24, stageObj.waterPct - 14),
+          ec: st.feedGood ? 1.8 : 0.8,
+          ph: 6.0,
+          light: st.lightGood ? 320 : 120,
+          temp: 22,
+          mood,
+          focusPart: st.focusPart || ""
+        });
+      }
+
+      const bannerText = byId("sensoryBannerText");
+      if (bannerText) {
+        bannerText.textContent = st.bannerText || (appState.lang === "bm"
+          ? "Sentuh kad untuk menjaga Pak Choi dan lihat daun serta akar bertindak balas."
+          : "Tap a card to care for Pak Choi and watch the leaves and roots respond.");
+      }
+    }
+
+    function setNeedTile(tileId, markId, descId, isGood, okText, alertText) {
+      const tile = byId(tileId);
+      const mark = byId(markId);
+      const desc = byId(descId);
+      if (tile) tile.className = isGood ? "need-tile ready" : "need-tile gentle-alert";
+      if (mark) mark.textContent = isGood ? "✓" : "•";
+      if (desc) desc.textContent = isGood ? okText : alertText;
+    }
+
+    function stepSensoryStage(delta) {
+      playSoftChime("soft");
+      const st = appState.sensory;
+      st.stageIdx = (st.stageIdx + delta + GROWTH_STAGES.length) % GROWTH_STAGES.length;
+      st.focusPart = "";
+
+      if (st.stageIdx === 1) st.lightGood = false;
+      else if (st.stageIdx === 2) st.waterGood = false;
+      else if (st.stageIdx === 3) st.feedGood = false;
+
+      const stageObj = GROWTH_STAGES[st.stageIdx];
+      st.bannerText = appState.lang === "bm"
+        ? `Peringkat ${stageObj.bm}. Lihat kad keperluan dan bantu Pak Choi.`
+        : `${stageObj.en} stage. Check the need cards and give Pak Choi what helps.`;
+      renderSensoryTab();
+      syncRoutineBanner();
+      speakText(st.bannerText);
+    }
+
+    function applySensoryAction(kind) {
+      playSoftChime("complete");
+      const st = appState.sensory;
+      st.focusPart = kind;
+      if (kind === "light") {
+        st.lightGood = true;
+        const btn = byId("sCardSun");
+        if (btn) btn.classList.add("done");
+        st.bannerText = appState.lang === "bm"
+          ? "Cahaya hangat diberikan. Daun Pak Choi kelihatan segar."
+          : "Warm light added. The Pak Choi leaves look fresh.";
+      } else if (kind === "water") {
+        st.waterGood = true;
+        const btn = byId("sCardWater");
+        if (btn) btn.classList.add("done");
+        st.bannerText = appState.lang === "bm"
+          ? "Air tenang ditambah dengan ruang udara di atas untuk akar bernafas."
+          : "Calm water added with room at the top so air roots can breathe.";
+      } else if (kind === "feed") {
+        st.feedGood = true;
+        const btn = byId("sCardFeed");
+        if (btn) btn.classList.add("done");
+        st.bannerText = appState.lang === "bm"
+          ? "Baja pokok seimbang diberikan kepada larutan."
+          : "Balanced plant food added to the solution.";
+      }
+      renderSensoryTab();
+      speakText(st.bannerText);
+    }
+
+    function speakSensoryBanner() {
+      const el = byId("sensoryBannerText");
+      if (el) speakText(el.textContent, true);
+    }
+
+    /* =========================================================================
+       5. VIEW 2: DAILY SIMULATION (DAYS 1-30)
+    ========================================================================= */
+    function stageFromDay(day) {
+      if (day <= 3) return GROWTH_STAGES[0];
+      if (day <= 12) return GROWTH_STAGES[1];
+      if (day <= 22) return GROWTH_STAGES[2];
+      return GROWTH_STAGES[3];
+    }
+
+    function renderRoutineTab() {
+      const rt = appState.routine;
+      const stg = stageFromDay(rt.day);
+
+      const titleEl = byId("routineStageTitle");
+      if (titleEl) {
+        const prefix = appState.lang === "bm" ? `Hari ${rt.day}` : `Day ${rt.day}`;
+        titleEl.textContent = `${prefix} · ${stg.bm} (${stg.en})`;
+      }
+
+      for (let i = 1; i <= 3; i++) {
+        const isDone = Boolean(rt.checks[i - 1]);
+        const row = byId(`chkRow${i}`);
+        const ring = byId(`chkRing${i}`);
+        if (row) row.className = isDone ? "check-row done" : "check-row";
+        if (ring) ring.textContent = isDone ? "✓" : String(i);
+      }
+
+      const tempPill = byId("chkTempPill");
+      const waterPill = byId("chkWaterPill");
+      const leafPill = byId("chkLeafPill");
+      if (tempPill) tempPill.textContent = `${rt.temp}°C`;
+      if (waterPill) waterPill.textContent = `${Math.round(rt.water)}%`;
+      if (leafPill) {
+        leafPill.textContent = rt.health >= 80
+          ? (appState.lang === "bm" ? "Sihat" : "Healthy")
+          : (appState.lang === "bm" ? "Perlu Jaga" : "Needs Care");
+      }
+
+      const airGapPct = Math.max(0, 100 - Math.round(rt.water));
+      const mWaterVal = byId("mWaterVal");
+      const mAirGapHint = byId("mAirGapHint");
+      const mECVal = byId("mECVal");
+      const mPHVal = byId("mPHVal");
+      const mTempVal = byId("mTempVal");
+
+      if (mWaterVal) mWaterVal.textContent = `${Math.round(rt.water)}%`;
+      if (mAirGapHint) {
+        mAirGapHint.textContent = appState.lang === "bm"
+          ? `Ruang udara: ${airGapPct}%`
+          : `Air gap: ${airGapPct}%`;
+      }
+      if (mECVal) mECVal.textContent = `${rt.ec.toFixed(1)} mS/cm`;
+      if (mPHVal) mPHVal.textContent = rt.ph.toFixed(1);
+      if (mTempVal) mTempVal.textContent = `${rt.temp}°C`;
+
+      const waterOk = rt.water >= 20 && !(rt.day > 8 && rt.water > 85);
+      const ecOk = rt.ec >= 1.5 && rt.ec <= 2.4;
+      const phOk = rt.ph >= 5.5 && rt.ph <= 6.5;
+      const tempOk = rt.temp >= 18 && rt.temp <= 27;
+
+      const cardWater = byId("cardWater");
+      const cardEC = byId("cardEC");
+      const cardPH = byId("cardPH");
+      const cardTemp = byId("cardTemp");
+      if (cardWater) cardWater.className = waterOk ? "metric-card good" : "metric-card caution";
+      if (cardEC) cardEC.className = ecOk ? "metric-card good" : "metric-card caution";
+      if (cardPH) cardPH.className = phOk ? "metric-card good" : "metric-card caution";
+      if (cardTemp) cardTemp.className = tempOk ? "metric-card good" : "metric-card caution";
+
+      let mood = "healthy";
+      if (!waterOk) mood = rt.water < 20 ? "low_water" : "high_water";
+      else if (!ecOk) mood = rt.ec < 1.5 ? "pale" : "high_ec";
+      else if (!tempOk) mood = "wilted";
+
+      const badge = byId("routineHealthBadge");
+      if (badge) {
+        badge.className = mood === "healthy" ? "badge badge-green" : "badge badge-warn";
+        badge.textContent = mood === "healthy"
+          ? (appState.lang === "bm" ? `Sihat · ${rt.health}%` : `Healthy · ${rt.health}%`)
+          : (appState.lang === "bm" ? `Perhatian · ${rt.health}%` : `Attention · ${rt.health}%`);
+      }
+
+      const chamber = byId("routineChamber");
+      if (chamber) {
+        chamber.innerHTML = renderUnifiedKratkyPlant({
+          stage: stg.stageIndex,
+          waterPct: rt.water,
+          ec: rt.ec,
+          ph: rt.ph,
+          light: 320,
+          temp: rt.temp,
+          mood
+        });
+      }
+
+      const activeSeq = rt.day === 1 ? 1 : rt.day < 30 ? 2 : 3;
+      document.querySelectorAll("#fiveStageRow .seq-card").forEach((el) => {
+        const sIdx = Number(el.getAttribute("data-stage"));
+        el.classList.toggle("active", sIdx === activeSeq);
+      });
+
+      const allDone = rt.checks.every(Boolean);
+      const nextBtn = byId("btnAdvanceDay");
+      const nextBtnText = byId("btnAdvanceDayText");
+      if (nextBtn) nextBtn.disabled = !allDone;
+      if (nextBtnText) {
+        if (!allDone) nextBtnText.textContent = t("btnFinish3Checks");
+        else if (rt.day >= 30) nextBtnText.textContent = t("btnHarvestDay30");
+        else nextBtnText.textContent = t("btnAdvanceDay");
+      }
+
+      syncRoutineBanner();
+    }
+
+    function completeRoutineCheck(index) {
+      playSoftChime("soft");
+      if (index >= 1 && index <= 3) {
+        appState.routine.checks[index - 1] = true;
+      }
+      renderRoutineTab();
+      const msg = appState.lang === "bm"
+        ? `Semakan ${index} selesai.`
+        : `Check ${index} complete.`;
+      speakText(msg);
+    }
+
+    function routineAdjustEC() {
+      playSoftChime("complete");
+      appState.routine.ec = 1.8;
+      renderRoutineTab();
+      speakText(appState.lang === "bm"
+        ? "Kekuatan baja EC dilaraskan kepada 1.8."
+        : "Nutrient EC balanced to 1.8.");
+    }
+
+    function routineAdjustPH() {
+      playSoftChime("complete");
+      appState.routine.ph = 6.0;
+      renderRoutineTab();
+      speakText(appState.lang === "bm"
+        ? "pH larutan dilaraskan kepada 6.0."
+        : "Solution pH balanced to 6.0.");
+    }
+
+    function routineCoolTemp() {
+      playSoftChime("complete");
+      appState.routine.temp = 22;
+      renderRoutineTab();
+      speakText(appState.lang === "bm"
+        ? "Suhu dilaraskan kepada 22 darjah Celsius."
+        : "Temperature settled at 22 degrees Celsius.");
+    }
+
+    function advanceRoutineDay() {
+      const rt = appState.routine;
+      if (!rt.checks.every(Boolean)) return;
+
+      if (rt.day >= 30) {
+        playSoftChime("complete");
+        openHarvestSummary();
+        return;
+      }
+
+      playSoftChime("complete");
+      rt.day += 1;
+      rt.checks = [false, false, false];
+
+      const drop = rt.day <= 10 ? 1.2 : rt.day <= 20 ? 1.5 : 1.7;
+      rt.water = Math.max(30, +(rt.water - drop).toFixed(1));
+      rt.ec = Math.max(1.2, +(rt.ec - 0.03).toFixed(2));
+      rt.ph = Math.min(6.7, +(rt.ph + 0.03).toFixed(2));
+      if (rt.day === 14 || rt.day === 23) {
+        rt.temp = 29;
+      }
+
+      const healthyDay =
+        rt.water >= 20 &&
+        rt.ec >= 1.5 &&
+        rt.ec <= 2.4 &&
+        rt.ph >= 5.5 &&
+        rt.ph <= 6.5 &&
+        rt.temp <= 27;
+      rt.health = healthyDay ? Math.min(100, rt.health + 2) : Math.max(70, rt.health - 4);
+
+      rt.history.push({
+        day: rt.day,
+        water: Math.round(rt.water),
+        ec: +rt.ec.toFixed(1),
+        ph: +rt.ph.toFixed(1)
+      });
+      renderRoutineTab();
+      renderTelemetryChart();
+      speakText(appState.lang === "bm"
+        ? `Sekarang Hari ${rt.day}. Lengkapkan 3 semakan harian.`
+        : `It is now Day ${rt.day}. Complete the 3 daily checks.`);
+    }
+
+    function resetRoutineDay1() {
+      playSoftChime("soft");
+      appState.routine = {
+        day: 1,
+        water: 80,
+        ec: 1.8,
+        ph: 6.0,
+        temp: 22,
+        checks: [false, false, false],
+        health: 100,
+        history: [{ day: 1, water: 80, ec: 1.8, ph: 6.0 }]
+      };
+      renderRoutineTab();
+      renderTelemetryChart();
+      speakText(appState.lang === "bm" ? "Kembali ke Hari 1." : "Reset to Day 1.");
+    }
+
+    function speakRoutineStatus() {
+      const titleEl = byId("routineStageTitle");
+      const nowEl = byId("bannerNowText");
+      const msg = `${titleEl ? titleEl.textContent : ""}. ${nowEl ? nowEl.textContent : ""}`;
+      speakText(msg, true);
+    }
+
+    /* =========================================================================
+       6. VIEW 3: SCIENCE LAB
+    ========================================================================= */
+    function updateScienceLab() {
+      const sWater = byId("sliderWater");
+      const sEC = byId("sliderEC");
+      const sPH = byId("sliderPH");
+      const sLight = byId("sliderLight");
+      const sTemp = byId("sliderTemp");
+
+      const water = sWater ? Number(sWater.value) : 65;
+      const ec = sEC ? Number(sEC.value) : 1.8;
+      const ph = sPH ? Number(sPH.value) : 6.0;
+      const light = sLight ? Number(sLight.value) : 320;
+      const temp = sTemp ? Number(sTemp.value) : 22;
+
+      appState.lab = { water, ec, ph, light, temp };
+
+      const airPct = Math.max(0, 100 - water);
+      const waterGood = water >= 28 && water <= 84 && airPct >= 16;
+      const labStage = water >= 82 ? 0 : water >= 70 ? 1 : water >= 52 ? 2 : 3;
+      const ecGood = ec >= 1.5 && ec <= 2.4;
+      const phGood = ph >= 5.5 && ph <= 6.5;
+      const lightGood = light >= 250 && light <= 400;
+      const tempGood = temp >= 18 && temp <= 27;
+
+      setPill("valWaterAir", `${water}% Water · ${airPct}% Air`, waterGood);
+      setPill("valEC", `${ec.toFixed(1)} mS/cm`, ecGood);
+      setPill("valPH", `${ph.toFixed(1)} pH`, phGood);
+      setPill("valLight", `${light} PPFD`, lightGood);
+      setPill("valTemp", `${temp}°C`, tempGood);
+
+      const effects = [];
+      let mood = "healthy";
+
+      if (water > 84) {
+        mood = "high_water";
+        effects.push({
+          alert: true,
+          text: appState.lang === "bm"
+            ? `Paras air terlalu penuh (${water}%, ruang udara ${airPct}%): Ruang udara mengecil dan akar udara boleh tenggelam.`
+            : `Overfilled (${water}%, air gap ${airPct}%): Narrow air space can drown the upper air roots.`
+        });
+      } else if (water < 28) {
+        mood = "low_water";
+        effects.push({
+          alert: true,
+          text: appState.lang === "bm"
+            ? `Paras air rendah (${water}%): Akar kurang menyentuh larutan dan daun boleh layu.`
+            : `Low water (${water}%): Roots reach less nutrient solution and leaves can droop.`
+        });
+      } else {
+        effects.push({
+          alert: false,
+          text: appState.lang === "bm"
+            ? `Paras air & ruang udara (${water}% / ${airPct}%): Akar air mendapat larutan manakala ruang udara menyokong oksigen.`
+            : `Water & air gap (${water}% / ${airPct}%): Water roots stay fed while the air gap supports root oxygen.`
+        });
+      }
+
+      if (ec < 1.5) {
+        mood = mood === "healthy" ? "pale" : mood;
+        effects.push({
+          alert: true,
+          text: appState.lang === "bm"
+            ? `EC rendah (${ec.toFixed(1)} mS/cm): Nutrien kurang pekat; daun Pak Choi boleh kelihatan pucat.`
+            : `Low EC (${ec.toFixed(1)} mS/cm): Dilute nutrients can make Pak Choi leaves look paler green.`
+        });
+      } else if (ec > 2.4) {
+        mood = mood === "healthy" ? "high_ec" : mood;
+        effects.push({
+          alert: true,
+          text: appState.lang === "bm"
+            ? `EC tinggi (${ec.toFixed(1)} mS/cm): Kepekatan larutan tinggi boleh memberi tekanan pada akar dan tepi daun.`
+            : `High EC (${ec.toFixed(1)} mS/cm): Higher salt concentration can stress roots and leaf margins.`
+        });
+      } else {
+        effects.push({
+          alert: false,
+          text: appState.lang === "bm"
+            ? `EC seimbang (${ec.toFixed(1)} mS/cm): Dalam julat rujukan 1.5–2.4 mS/cm.`
+            : `Balanced EC (${ec.toFixed(1)} mS/cm): Within the 1.5–2.4 mS/cm target range.`
+        });
+      }
+
+      if (ph < 5.5 || ph > 6.5) {
+        effects.push({
+          alert: true,
+          text: appState.lang === "bm"
+            ? `pH di luar julat (${ph.toFixed(1)}): Serapan nutrien berubah di luar julat 5.5–6.5.`
+            : `pH outside range (${ph.toFixed(1)}): Nutrient uptake shifts away from the 5.5–6.5 window.`
+        });
+      } else {
+        effects.push({
+          alert: false,
+          text: appState.lang === "bm"
+            ? `pH stabil (${ph.toFixed(1)}): Dalam julat sasaran 5.5–6.5.`
+            : `Steady pH (${ph.toFixed(1)}): Inside the 5.5–6.5 target range.`
+        });
+      }
+
+      if (light < 250) {
+        mood = mood === "healthy" ? "low_light" : mood;
+        effects.push({
+          alert: true,
+          text: appState.lang === "bm"
+            ? `Cahaya rendah (${light} PPFD): Kurang tenaga cahaya melambatkan pertumbuhan daun.`
+            : `Low light (${light} PPFD): Lower light slows leaf growth and fullness.`
+        });
+      } else if (light > 450) {
+        effects.push({
+          alert: true,
+          text: appState.lang === "bm"
+            ? `Cahaya kuat (${light} PPFD): Cahaya tinggi bersama haba meningkatkan kehilangan air daun.`
+            : `High light (${light} PPFD): Strong light with warmth increases leaf water loss.`
+        });
+      } else {
+        effects.push({
+          alert: false,
+          text: appState.lang === "bm"
+            ? `Cahaya sesuai (${light} PPFD): Dalam julat 250–400 PPFD.`
+            : `Good light (${light} PPFD): Within the 250–400 PPFD range.`
+        });
+      }
+
+      if (temp > 27) {
+        mood = "wilted";
+        effects.push({
+          alert: true,
+          text: appState.lang === "bm"
+            ? `Suhu tinggi (${temp}°C): Air lebih suam mengurangkan oksigen terlarut dan daun boleh layu.`
+            : `Warm temperature (${temp}°C): Warmer water holds less dissolved oxygen and leaves can droop.`
+        });
+      } else if (temp < 18) {
+        effects.push({
+          alert: true,
+          text: appState.lang === "bm"
+            ? `Suhu sejuk (${temp}°C): Pertumbuhan lebih perlahan daripada julat 18–24°C.`
+            : `Cool temperature (${temp}°C): Growth slows below the 18–24°C range.`
+        });
+      } else {
+        effects.push({
+          alert: false,
+          text: appState.lang === "bm"
+            ? `Suhu selesa (${temp}°C): Dalam julat 18–24°C (selamat hingga ~27°C).`
+            : `Comfortable temperature (${temp}°C): Within 18–24°C (safe up to ~27°C).`
+        });
+      }
+
+      const allOk = waterGood && ecGood && phGood && lightGood && tempGood;
+      const statusBadge = byId("labStatusBadge");
+      if (statusBadge) {
+        statusBadge.className = allOk ? "badge badge-green" : "badge badge-warn";
+        statusBadge.textContent = allOk
+          ? (appState.lang === "bm" ? "Seimbang" : "Balanced")
+          : (appState.lang === "bm" ? "Perubahan Kesan" : "Parameter Shift");
+      }
+
+      const chamber = byId("labChamber");
+      if (chamber) {
+        chamber.innerHTML = renderUnifiedKratkyPlant({
+          stage: labStage,
+          waterPct: water,
+          ec,
+          ph,
+          light,
+          temp,
+          mood
+        });
+      }
+
+      const listEl = byId("labEffectList");
+      if (listEl) {
+        listEl.innerHTML = effects.map((item) => `
+          <div class="effect-item ${item.alert ? "alert" : ""}">${escapeHtml(item.text)}</div>
+        `).join("");
+      }
+
+      renderTelemetryChart();
+    }
+
+    function setPill(id, label, isGood) {
+      const el = byId(id);
+      if (!el) return;
+      el.textContent = label;
+      el.className = isGood ? "badge badge-green" : "badge badge-warn";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function resetLabOptimal() {
+      playSoftChime("complete");
+      if (byId("sliderWater")) byId("sliderWater").value = 65;
+      if (byId("sliderEC")) byId("sliderEC").value = 1.8;
+      if (byId("sliderPH")) byId("sliderPH").value = 6.0;
+      if (byId("sliderLight")) byId("sliderLight").value = 320;
+      if (byId("sliderTemp")) byId("sliderTemp").value = 22;
+      updateScienceLab();
+      speakLabFindings();
+    }
+
+    function recordLabLog() {
+      playSoftChime("soft");
+      const { water, ec, ph, light, temp } = appState.lab;
+      const entry = `Day ${appState.routine.day} · ${water}% Water · EC ${ec.toFixed(1)} · pH ${ph.toFixed(1)} · ${light} PPFD · ${temp}°C`;
+      appState.logs.unshift(entry);
+      renderLabLogs();
+    }
+
+    function clearLabLogs() {
+      playSoftChime("soft");
+      appState.logs = [];
+      renderLabLogs();
+    }
+
+    function renderLabLogs() {
+      const box = byId("labLogList");
+      if (!box) return;
+      if (appState.logs.length === 0) {
+        box.innerHTML = `<div class="log-entry" style="color:var(--muted);">${
+          appState.lang === "bm" ? "Tiada catatan lagi." : "No logged readings yet."
+        }</div>`;
+        return;
+      }
+      box.innerHTML = appState.logs.map((line) => `<div class="log-entry">${escapeHtml(line)}</div>`).join("");
+    }
+
+    function speakLabFindings() {
+      const listEl = byId("labEffectList");
+      if (!listEl) return;
+      const spoken = Array.from(listEl.children).map((d) => d.textContent).join(". ");
+      speakText(spoken, true);
+    }
+
+    function renderTelemetryChart() {
+      const canvas = byId("telemetryChart");
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      if (!parent) return;
+
+      const rect = parent.getBoundingClientRect();
+      const cssW = Math.max(240, Math.floor(rect.width - 16));
+      const cssH = Math.max(150, Math.floor(rect.height - 16));
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const padL = 34;
+      const padR = 14;
+      const padT = 12;
+      const padB = 22;
+      const plotW = Math.max(20, cssW - padL - padR);
+      const plotH = Math.max(20, cssH - padT - padB);
+
+      const isDark = appState.options.highContrast;
+      ctx.strokeStyle = isDark ? "#2d3e54" : "#dbe4ee";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = isDark ? "#b0c0d4" : "#5c6d80";
+      ctx.font = "10px sans-serif";
+
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (plotH * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.fillText(String(100 - g * 25), 4, y + 3);
+      }
+
+      const pts = appState.routine.history.length > 0
+        ? appState.routine.history
+        : [{ day: 1, water: 65, ec: 1.8, ph: 6.0 }];
+
+      const count = pts.length;
+      const getX = (i) => {
+        if (count <= 1) return padL + plotW * 0.25;
+        return padL + (i / (count - 1)) * plotW;
+      };
+      const getY = (val) => {
+        const safeVal = Number.isFinite(val) ? Math.max(0, Math.min(100, val)) : 0;
+        return padT + plotH - (safeVal / 100) * plotH;
+      };
+
+      function drawLine(valFn, strokeHex) {
+        ctx.strokeStyle = strokeHex;
+        ctx.fillStyle = strokeHex;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = getX(idx);
+          const y = getY(valFn(p));
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        pts.forEach((p, idx) => {
+          const x = getX(idx);
+          const y = getY(valFn(p));
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      drawLine((p) => Number(p.water) || 0, "#2f8fc2");
+      drawLine((p) => (Number(p.ec) || 0) * 30, "#35794d");
+      drawLine((p) => (Number(p.ph) || 0) * 10, "#c98a1c");
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       7. ROUTINE BANNER, MODALS, TABS & LANGUAGE SWITCHING
+    ========================================================================= */
+    function syncRoutineBanner() {
+      const nowEl = byId("bannerNowText");
+      const thenEl = byId("bannerThenText");
+      const todayEl = byId("schedTodayLabel");
+      const nextEl = byId("schedNextLabel");
+
+      if (appState.tab === "sensory") {
+        const stg = GROWTH_STAGES[appState.sensory.stageIdx] || GROWTH_STAGES[0];
+        if (nowEl) nowEl.textContent = appState.lang === "bm" ? `Jaga ${stg.bm}` : `Care for ${stg.en}`;
+        if (thenEl) thenEl.textContent = appState.lang === "bm" ? "Lihat daun & akar" : "See leaf & root care";
+        if (todayEl) todayEl.textContent = appState.lang === "bm" ? stg.bm : stg.en;
+        const nxt = GROWTH_STAGES[(appState.sensory.stageIdx + 1) % GROWTH_STAGES.length];
+        if (nextEl) nextEl.textContent = appState.lang === "bm" ? nxt.bm : nxt.en;
+      } else {
+        const rt = appState.routine;
+        const stg = stageFromDay(rt.day);
+        if (nowEl) nowEl.textContent = appState.lang === "bm" ? `Semakan Hari ${rt.day}` : `Day ${rt.day} checks`;
+        if (thenEl) thenEl.textContent = appState.lang === "bm" ? "Kekalkan ruang udara" : "Keep air gap safe";
+        if (todayEl) todayEl.textContent = appState.lang === "bm" ? `Hari ${rt.day} · ${stg.bm}` : `Day ${rt.day} · ${stg.en}`;
+        const nxt = stageFromDay(Math.min(30, rt.day + 7));
+        if (nextEl) nextEl.textContent = appState.lang === "bm" ? nxt.bm : nxt.en;
+      }
+    }
+
+    function speakRoutineBanner() {
+      const nowEl = byId("bannerNowText");
+      const thenEl = byId("bannerThenText");
+      const msg = `${t("nowTag")}: ${nowEl ? nowEl.textContent : ""}. ${t("thenTag")}: ${thenEl ? thenEl.textContent : ""}.`;
+      speakText(msg, true);
+    }
+
+    function selectTab(tabName) {
+      playSoftChime("soft");
+      appState.tab = tabName;
+
+      const panels = {
+        sensory: byId("viewSensory"),
+        routine: byId("viewRoutine"),
+        lab: byId("viewLab"),
+      };
+      const tabs = {
+        sensory: byId("tabSensory"),
+        routine: byId("tabRoutine"),
+        lab: byId("tabLab"),
+      };
+
+      Object.keys(panels).forEach((k) => {
+        if (panels[k]) panels[k].classList.toggle("hidden", k !== tabName);
+        if (tabs[k]) {
+          tabs[k].classList.toggle("active", k === tabName);
+          tabs[k].setAttribute("aria-selected", String(k === tabName));
+        }
+      });
+
+      if (tabName === "sensory") renderSensoryTab();
+      if (tabName === "routine") renderRoutineTab();
+      if (tabName === "lab") {
+        updateScienceLab();
+        renderLabLogs();
+        setTimeout(renderTelemetryChart, 30);
+      }
+      syncRoutineBanner();
+    }
+
+    function setLanguage(lang) {
+      playSoftChime("soft");
+      appState.lang = lang === "bm" ? "bm" : "en";
+
+      ["langEnBtn", "loginLangEnBtn"].forEach((id) => {
+        if (byId(id)) byId(id).classList.toggle("active", appState.lang === "en");
+      });
+      ["langBmBtn", "loginLangBmBtn"].forEach((id) => {
+        if (byId(id)) byId(id).classList.toggle("active", appState.lang === "bm");
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+      });
+
+      syncOptionChips();
+      renderSensoryTab();
+      renderRoutineTab();
+      updateScienceLab();
+      renderLabLogs();
+    }
+
+    function toggleSensoryPanel() {
+      playSoftChime("soft");
+      const panel = byId("sensoryPanel");
+      if (panel) panel.classList.toggle("open");
+    }
+
+    function toggleOption(key) {
+      playSoftChime("soft");
+      if (!(key in appState.options)) return;
+      appState.options[key] = !appState.options[key];
+
+      document.body.classList.toggle("high-contrast", appState.options.highContrast);
+      document.body.classList.toggle("large-text", appState.options.largeText);
+      document.body.classList.toggle("gentle-motion", appState.options.gentleMotion);
+
+      saveLocalStore();
+      syncOptionChips();
+      renderTelemetryChart();
+    }
+
+    function syncOptionChips() {
+      const mapping = [
+        ["chipAutoSpeak", appState.options.autoSpeak],
+        ["chipSoundHints", appState.options.soundHints],
+        ["chipGentleMotion", appState.options.gentleMotion],
+        ["chipHighContrast", appState.options.highContrast],
+        ["chipLargeText", appState.options.largeText]
+      ];
+      const onWord = appState.lang === "bm" ? "Aktif" : "On";
+      const offWord = appState.lang === "bm" ? "Mati" : "Off";
+
+      mapping.forEach(([id, active]) => {
+        const chip = byId(id);
+        if (!chip) return;
+        chip.textContent = active ? onWord : offWord;
+        chip.classList.toggle("on", active);
+      });
+    }
+
+    function openModal(headingText, bodyContent, artHtml = "", options = {}) {
+      const m = byId("infoModal");
+      const h = byId("modalHeading");
+      const c = byId("modalContent");
+      const a = byId("modalArt");
+      const sb = byId("modalSpeakBtn");
+
+      if (h) h.textContent = headingText;
+      if (c) {
+        if (options.isHtml) c.innerHTML = bodyContent;
+        else c.textContent = bodyContent;
+      }
+      if (a) a.innerHTML = artHtml;
+
+      const spokenSummary = options.spokenText || `${headingText}. ${c ? c.textContent : ""}`;
+      if (sb) sb.onclick = () => speakText(spokenSummary, true);
+      if (m) m.classList.add("open");
+      speakText(spokenSummary);
+    }
+
+    function closeModal() {
+      playSoftChime("soft");
+      const m = byId("infoModal");
+      if (m) m.classList.remove("open");
+    }
+
+    function openRootGuide() {
+      playSoftChime("soft");
+      if (appState.tab === "sensory") {
+        appState.sensory.focusPart = "roots";
+        renderSensoryTab();
+      }
+      const heading = appState.lang === "bm"
+        ? "Akar Udara vs. Akar Air"
+        : "Air Roots vs. Water Roots";
+      const body = appState.lang === "bm"
+        ? "Akar udara berwarna krim-coklat di ruang udara lembap atas membantu pokok bernafas tanpa pam elektrik. Akar air di bahagian bawah menyerap air dan nutrien."
+        : "Warm cream-brown air roots in the upper humid air gap help the plant breathe without an electric pump. Lower water roots absorb water and minerals.";
+      const art = `
+        <svg viewBox="0 0 360 120" width="100%" height="120" style="background:var(--soft); border-radius:12px; border:1px solid var(--line);">
+          <rect x="0" y="60" width="360" height="60" fill="#d6ebf9" />
+          <line x1="0" y1="60" x2="360" y2="60" stroke="#2f8fc2" stroke-width="2.2" />
+          <g fill="none" stroke-linecap="round">
+            <path d="M90 12 C86 44 82 78 78 106 M115 12 C115 48 114 82 113 108 M140 12 C144 44 148 78 152 106" stroke="#5e4224" stroke-width="4.2" />
+            <path d="M90 12 C86 44 82 78 78 106 M115 12 C115 48 114 82 113 108 M140 12 C144 44 148 78 152 106" stroke="#d9b482" stroke-width="2.4" />
+          </g>
+          <text x="176" y="34" font-size="11.5" font-weight="800" fill="#6f4e2c">Air Gap · Cream-Brown Air Roots</text>
+          <text x="176" y="88" font-size="11.5" font-weight="800" fill="#2c699e">Solution · Water Roots</text>
+        </svg>
+      `;
+      openModal(heading, body, art);
+    }
+
+    function openAirGapGuide() {
+      playSoftChime("soft");
+      const heading = appState.lang === "bm"
+        ? "Peraturan Ruang Udara Kratky"
+        : "Kratky Air-Gap Rule";
+      const body = appState.lang === "bm"
+        ? "Sistem Kratky pasif menggunakan satu batch awal larutan nutrien tanpa pam udara. Apabila paras air turun, ruang udara bertambah untuk oksigen akar. Mengisi penuh hingga ke atas boleh menenggelamkan akar udara."
+        : "Passive Kratky systems use an initial nutrient batch without air pumps. As water drops, the air gap grows so roots access oxygen. Refilling to the brim can submerge air roots.";
+      openModal(heading, body);
+    }
+
+    function openScienceGuide() {
+      playSoftChime("soft");
+      const isBm = appState.lang === "bm";
+      const heading = isBm
+        ? "Panduan Pak Choi & Hidroponik Kratky"
+        : "Pak Choi & Kratky Hydroponics Guide";
+
+      const html = isBm ? `
+        <div class="guide-section">
+          <h3>🥬 Pak Choi (<em>Brassica rapa</em> subsp. <em>chinensis</em>)</h3>
+          <figure style="margin:10px 0 12px;">
+            <img src="pak-choi-guide.jpg" alt="Mature pak choi plants with thick white petioles and spoon-shaped green leaves" loading="lazy" style="width:100%; max-width:460px; border-radius:12px; display:block;" />
+            <figcaption style="font-size:0.76rem; color:var(--muted); margin-top:6px;">Mature pak choi rosette · Photo: Steffen Bauer (SaatPilot), CC BY 4.0, via Wikimedia Commons</figcaption>
+          </figure>
+          <p style="margin-bottom:6px;">
+            Sayuran berdaun pantas tumbuh dari keluarga <em>Brassicaceae</em> dengan tangkai sudu putih/hijau yang rangup dan daun hijau yang subur. Sesuai untuk sistem Kratky pasif dengan kitaran tuai sekitar <strong>28–35 hari</strong>.
+          </p>
+          <div class="guide-grid">
+            <div class="guide-stat"><strong>Kitaran Tuai</strong>28–35 Hari (4 Peringkat)</div>
+            <div class="guide-stat"><strong>pH Sasaran</strong>5.5 – 6.5</div>
+            <div class="guide-stat"><strong>EC Sasaran</strong>1.5 – 2.4 mS/cm</div>
+            <div class="guide-stat"><strong>Suhu</strong>18 – 24°C (≤ 27°C)</div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <h3>💧 Kaedah Kratky Pasif</h3>
+          <p>
+            Menggunakan satu isian larutan awal tanpa pam udara. Ruang udara lembap di atas menyokong <em>akar udara</em> manakala larutan di bawah menyokong <em>akar air</em>.
+          </p>
+        </div>
+      ` : `
+        <div class="guide-section">
+          <h3>🥬 Pak Choi (<em>Brassica rapa</em> subsp. <em>chinensis</em>)</h3>
+          <figure style="margin:10px 0 12px;">
+            <img src="pak-choi-guide.jpg" alt="Mature pak choi plants with thick white petioles and spoon-shaped green leaves" loading="lazy" style="width:100%; max-width:460px; border-radius:12px; display:block;" />
+            <figcaption style="font-size:0.76rem; color:var(--muted); margin-top:6px;">Mature pak choi rosette · Photo: Steffen Bauer (SaatPilot), CC BY 4.0, via Wikimedia Commons</figcaption>
+          </figure>
+          <p style="margin-bottom:6px;">
+            A fast-growing leafy green in the <em>Brassicaceae</em> family with crisp spoon petioles and lush green leaves. Well suited to passive Kratky hydroponics with a harvest cycle of about <strong>28–35 days</strong>.
+          </p>
+          <div class="guide-grid">
+            <div class="guide-stat"><strong>Harvest Cycle</strong>28–35 Days (4 Stages)</div>
+            <div class="guide-stat"><strong>pH Target</strong>5.5 – 6.5</div>
+            <div class="guide-stat"><strong>EC Target</strong>1.5 – 2.4 mS/cm</div>
+            <div class="guide-stat"><strong>Temperature</strong>18 – 24°C (≤ 27°C)</div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <h3>💧 Passive Kratky Method</h3>
+          <p>
+            Uses a single initial nutrient reservoir without air pumps. The humid air gap above supports <em>air roots</em> while the nutrient solution below supports <em>water roots</em>.
+          </p>
+        </div>
+      `;
+
+      const spoken = isBm
+        ? "Panduan Pak Choi dan Hidroponik Kratky. Pak Choi matang dalam 28 hingga 35 hari dengan pH 5.5 hingga 6.5, EC 1.5 hingga 2.4, dan suhu 18 hingga 24 darjah Celsius."
+        : "Pak Choi and Kratky Hydroponics Guide. Pak Choi matures in 28 to 35 days with pH 5.5 to 6.5, EC 1.5 to 2.4, and temperature 18 to 24 degrees Celsius.";
+
+      openModal(heading, html, "", { isHtml: true, spokenText: spoken });
+    }
+
+    function openHarvestSummary() {
+      const heading = appState.lang === "bm"
+        ? "Tuaian Hari 30 · Sayur Matang"
+        : "Day 30 Harvest · Mature Pak Choi";
+      const body = appState.lang === "bm"
+        ? `Rutin 30 hari selesai dengan skor ${appState.routine.health}%. Langkah seterusnya ialah Tuai dan Kemas & Bersih.`
+        : `The 30-day routine is complete with a ${appState.routine.health}% score. Next steps are Harvest and Tidy & Clean.`;
+      openModal(heading, body);
+    }
+
+    /* =========================================================================
+       8. INITIALIZATION & RESIZE HANDLER
+    ========================================================================= */
+    window.addEventListener("resize", () => {
+      if (appState.tab === "lab") {
+        renderTelemetryChart();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadLocalStore();
+      document.body.classList.toggle("high-contrast", appState.options.highContrast);
+      document.body.classList.toggle("large-text", appState.options.largeText);
+      document.body.classList.toggle("gentle-motion", appState.options.gentleMotion);
+      setLanguage(appState.lang || "en");
+      renderSensoryTab();
+      renderRoutineTab();
+      updateScienceLab();
+      renderLabLogs();
+    });
+  </script>
+
+  <footer class="site-footer" role="contentinfo">
+    <p><strong>Kratky Lab · Sumuni</strong> — a calm, sensory-friendly hydroponic learning space for autistic children.</p>
+    <p>Bilingual English / Bahasa Malaysia. No accounts, no tracking. Only your display preferences are saved on this device.</p>
+  </footer>
+</body>
+</html>
