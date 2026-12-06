@@ -1501,6 +1501,7 @@
     .hero-toggle-btn:hover { background: #eef6e6; }
     .hero-btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
     .hero-speak-btn { width: 52px; height: 52px; border-radius: 50%; flex: none; }
+
     .growth-strip figcaption { font-size: 0.85rem; font-weight: 800; margin-top: 6px; }
     .sched-thumb { width: 100%; max-width: 120px; height: 88px; object-fit: contain; background: #f4f6f6; border-radius: 10px; display: block; margin: 0 auto 6px; }
     @media (prefers-reduced-motion: reduce) {
@@ -1566,6 +1567,7 @@
       </div>
       <img id="heroVisualImg" class="hidden" src="kratky-box-2.jpg" alt="Kratky hydroponic box with two pak choi plants" style="margin-top:12px;" />
     </figure>
+
 
     <!-- =====================================================================
          1B. ACTIVE USER SESSION, LOGIN COUNT & GOOGLE SHEET SYNC BAR
@@ -2057,10 +2059,15 @@
         </div>
       </div>
 
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
       <button type="button" class="pakchoi-guide-btn" onclick="openScienceGuide()">
         <span>🥬</span>
-        <span data-i18n="btnPakChoiGuide">Pak Choi & Kratky Guide</span>
+        <span data-i18n="btnPakChoiGuide">Pak Choi</span>
       </button>
+        <button type="button" class="pakchoi-guide-btn" onclick="openAboutModal()">
+          <span data-i18n="aboutBtn">About</span>
+        </button>
+      </div>
     </footer>
   </div>
 
@@ -2142,6 +2149,25 @@
         stageSeedling: "Seedling",
         stageYoungPlant: "Young Plant",
         stageMature: "Mature Pak Choi",
+        aboutBtn: "About",
+        whoTitle: "Who this suits:",
+        whoSupport: "Autistic children who need more support, and children who need less support when they are starting. Placement is by ability, not diagnosis alone.",
+        whoComm: "Non-verbal, pre-verbal, verbal and sign-language children. Tap pictures to take part. Voice buttons speak each step aloud. Sign supports can sit beside the screen.",
+        whoSocial: "Children who follow one step at a time, need prompts to start, or welcome hand-over-hand help. Success is taking part, not speed.",
+        whoSensory: "Children who are sensitive to sound or wet touch can practise here first. Turn soft chimes off in Sensory settings. No pump sound. No electricity.",
+        whoReading: "No reading needed to start. Tap big pictures and listen. An adult helps with setup and with the finer Science Lab sliders.",
+        whoAge: "Best for ages 8-18, with a focus on 12-18. Younger children use it together with an adult.",
+        parentTitle: "Grow pak choi, step by step, at your child's pace.",
+        parentIntro: "Kratky Lab helps autistic children aged 8-18 learn pak choi growing through calm pictures, short words, and voice in English and Bahasa Malaysia.",
+        parentHelpTitle: "How it helps your child:",
+        helpWhole: "Your child sees the whole journey first: seedling, young plant, mature pak choi.",
+        helpOneStep: "One step at a time, with Now and Next pictures. No rush. No timers. No scores for your child.",
+        helpPractise: "Your child can practise safely on screen before touching water, tools, or nutrients.",
+        helpQuiet: "No pump sound. No electricity. Quiet and calm, with settings you can adjust.",
+        helpVoice: "Voice buttons say each step aloud, supporting listening and understanding.",
+        parentHydroLabel: "Hydroponics:",
+        parentHydro: "passive Kratky (Level 1) only.",
+        parentNote: "Please note: practice only, not real planting. An adult stays beside your child. Real nutrients and heavy boxes are adult jobs.",
         heroCaption: "Kratky hydroponics — two pak choi plants",
         growthTitle: "Pak choi grows in three simple steps",
         tabSensory: "Sensory Play",
@@ -2187,7 +2213,7 @@
         labLogTitle: "Lab Notebook",
         btnClearLog: "Clear",
         btnPakChoi: "Pak Choi",
-        btnPakChoiGuide: "Pak Choi & Kratky Guide",
+        btnPakChoiGuide: "Pak Choi",
         portalOverviewTitle: "Learning Progress & Login Summary",
         kpiLogins: "Total Logins",
         kpiDay: "Simulation Day",
@@ -2260,6 +2286,25 @@
         stageSeedling: "Anak Benih",
         stageYoungPlant: "Pokok Muda",
         stageMature: "Sayur Matang",
+        aboutBtn: "Tentang",
+        whoTitle: "Siapa yang sesuai:",
+        whoSupport: "Kanak-kanak autistik yang memerlukan sokongan lebih, dan kanak-kanak yang memerlukan sokongan kurang semasa memulakan. Penempatan dibuat mengikut kebolehan, bukan diagnosis semata-mata.",
+        whoComm: "Kanak-kanak bukan verbal, pra-verbal, verbal dan pengguna bahasa isyarat. Sentuh gambar untuk mengambil bahagian. Butang suara menyebut setiap langkah dengan kuat. Sokongan tanda boleh digunakan di sisi skrin.",
+        whoSocial: "Kanak-kanak yang mengikut satu langkah pada satu masa, memerlukan gesaan untuk memulakan, atau menerima bantuan tangan ke tangan. Kejayaan ialah penyertaan, bukan kelajuan.",
+        whoSensory: "Kanak-kanak yang sensitif terhadap bunyi atau sentuhan basah boleh berlatih di sini dahulu. Matikan bunyi lembut dalam tetapan Deria. Tiada bunyi pam. Tiada elektrik.",
+        whoReading: "Tiada keperluan membaca untuk memulakan. Sentuh gambar besar dan dengar. Orang dewasa membantu persediaan dan peluncur Makmal Sains yang lebih halus.",
+        whoAge: "Sesuai untuk umur 8-18 tahun, dengan tumpuan 12-18 tahun. Kanak-kanak yang lebih muda menggunakannya bersama orang dewasa.",
+        parentTitle: "Tumbuhkan pak choi, langkah demi langkah, mengikut kadar anak anda.",
+        parentIntro: "Kratky Lab membantu kanak-kanak autistik berumur 8-18 tahun mempelajari penanaman pak choi melalui gambar yang tenang, perkataan pendek, dan suara dalam Bahasa Melayu dan Bahasa Inggeris.",
+        parentHelpTitle: "Bagaimana ia membantu anak anda:",
+        helpWhole: "Anak anda melihat keseluruhan perjalanan dahulu: anak benih, pokok muda, pak choi matang.",
+        helpOneStep: "Satu langkah pada satu masa, dengan gambar Sekarang dan Seterusnya. Tiada tergesa-gesa. Tiada pemasa. Tiada skor untuk anak anda.",
+        helpPractise: "Anak anda boleh berlatih dengan selamat pada skrin sebelum menyentuh air, alat, atau nutrien.",
+        helpQuiet: "Tiada bunyi pam. Tiada elektrik. Tenang dan senyap, dengan tetapan yang boleh dilaraskan.",
+        helpVoice: "Butang suara menyebut setiap langkah dengan kuat, menyokong pendengaran dan pemahaman.",
+        parentHydroLabel: "Hidroponik:",
+        parentHydro: "Kratky pasif (Tahap 1) sahaja.",
+        parentNote: "Sila ambil perhatian: amalan sahaja, bukan penanaman sebenar. Orang dewasa menemani anak anda. Nutrien sebenar dan bekas berat ialah tugas orang dewasa.",
         heroCaption: "Hidroponik Kratky — dua pokok pak choi",
         growthTitle: "Pak choi membesar dalam tiga langkah mudah",
         tabSensory: "Main Deria",
@@ -2305,7 +2350,7 @@
         labLogTitle: "Buku Nota Makmal",
         btnClearLog: "Padam",
         btnPakChoi: "Pak Choi",
-        btnPakChoiGuide: "Panduan Pak Choi & Kratky",
+        btnPakChoiGuide: "Pak Choi",
         portalOverviewTitle: "Ringkasan Kemajuan & Log Masuk",
         kpiLogins: "Jumlah Log Masuk",
         kpiDay: "Hari Simulasi",
@@ -2449,11 +2494,38 @@
       if (!force && !appState.options.autoSpeak) return;
       if (!("speechSynthesis" in window)) return;
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(String(text));
-        utter.lang = appState.lang === "bm" ? "ms-MY" : "en-US";
-        utter.rate = 0.94;
-        window.speechSynthesis.speak(utter);
+        const synth = window.speechSynthesis;
+        const langWanted = appState.lang === "bm" ? "ms-MY" : "en-US";
+        const pickVoice = () => {
+          const vs = synth.getVoices ? synth.getVoices() : [];
+          const norm = (v) => String((v && v.lang) || "").toLowerCase().replace("_", "-");
+          return vs.find((v) => norm(v) === langWanted.toLowerCase()) ||
+            vs.find((v) => norm(v).startsWith(langWanted.slice(0, 2).toLowerCase())) || null;
+        };
+        const chunks = (String(text).match(/[^.!?]+(?:[.!?]+|$)/g) || [String(text)])
+          .map((c) => c.trim()).filter(Boolean);
+        const speakChunks = () => {
+          if (synth.speaking || synth.pending) synth.cancel();
+          if (synth.resume) synth.resume();
+          const voice = pickVoice();
+          chunks.forEach((chunk) => {
+            try {
+              const utter = new SpeechSynthesisUtterance(chunk);
+              utter.lang = langWanted;
+              if (voice) { try { utter.voice = voice; } catch (_) {} }
+              utter.rate = 0.94;
+              synth.speak(utter);
+            } catch (_) {}
+          });
+        };
+        if (synth.getVoices && synth.getVoices().length === 0 && synth.addEventListener) {
+          let done = false;
+          const fallback = () => { if (!done) { done = true; setTimeout(speakChunks, 40); } };
+          synth.addEventListener("voiceschanged", fallback, { once: true });
+          setTimeout(fallback, 350);
+        } else {
+          setTimeout(speakChunks, 40);
+        }
       } catch (_) {}
     }
 
@@ -3511,6 +3583,22 @@
         ? "Pak choi membesar dalam tiga langkah. Pertama, anak benih kecil dengan dua daun kecil dalam pasu jaring hitam. Kedua, pokok muda dengan daun sudu hijau yang tegak dan batang putih. Ketiga, pak choi matang dengan roset besar, batang putih yang tebal, dan daun hijau yang lebar. Sedia untuk dituai."
         : "Pak choi grows in three steps. First, a small seedling with two small leaves in a black net pot. Second, a young plant with upright green spoon leaves and white stems. Third, a mature pak choi with a big rosette, thick white stalks, and broad green leaves. Ready to harvest.";
       speakText(msg, true);
+    }
+    function openAboutModal() {
+      playSoftChime("soft");
+      const heading = (appState.lang === "bm" ? "Tentang" : "About") + " Kratky Lab";
+      const whoItems = ["whoSupport", "whoComm", "whoSocial", "whoSensory", "whoReading", "whoAge"]
+        .map((k) => "<li>" + t(k) + "</li>").join("");
+      const items = ["helpWhole", "helpOneStep", "helpPractise", "helpQuiet", "helpVoice"]
+        .map((k) => "<li>" + t(k) + "</li>").join("");
+      const html = "<p><strong>" + t("parentTitle") + "</strong></p>" +
+        "<p>" + t("parentIntro") + "</p>" +
+        "<h3>" + t("whoTitle") + "</h3><ul>" + whoItems + "</ul>" +
+        "<h3>" + t("parentHelpTitle") + "</h3><ul>" + items + "</ul>" +
+        "<p><strong>" + t("parentHydroLabel") + "</strong> " + t("parentHydro") + "</p>" +
+        "<p>" + t("parentNote") + "</p>";
+      const spoken = [t("parentTitle"), t("parentIntro"), t("whoSupport"), t("whoComm"), t("whoSocial"), t("whoSensory"), t("whoReading"), t("whoAge"), t("helpWhole"), t("helpOneStep"), t("helpPractise"), t("helpQuiet"), t("helpVoice"), t("parentNote")].join(" ");
+      openModal(heading, html, "", { isHtml: true, spokenText: spoken });
     }
     function syncRoutineBanner() {
       const nowEl = byId("bannerNowText");
