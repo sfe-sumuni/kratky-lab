@@ -117,25 +117,54 @@ function petioleMaterial() {
   });
 }
 
-/* ---------- palette rules (mirrors the SVG renderer) ---------- */
-function paletteFor(cfg) {
-  const ec = cfg.ec, ph = cfg.ph, light = cfg.light, temp = cfg.temp, mood = cfg.mood || "";
+/* ---------- environment assessment (continuous, fact-based) ----------
+   Ranges from hydroponic pak choi studies (Ding et al. 2018, Shanghai:
+   EC optimum 1.8-2.4 mS/cm at pH 5.8; Thai trial EC 1.5-2.5, pH 5.5-6.5,
+   20-25 C; Wageningen 2025: PPFD 250 baseline, tipburn rises with light
+   dose). Low EC = small pale leaves. High EC = dark, scorched margins.
+   pH > 6.5 blocks iron -> yellow chlorosis. Low light = stretched pale
+   growth (etiolation). Heat drops dissolved oxygen -> wilt/droop.
+   Overfill submerges air roots -> they suffocate and rot. */
+function assess(cfg) {
+  const stage = cfg.stage, waterPct = cfg.waterPct;
+  const ec = cfg.ec, ph = cfg.ph, light = cfg.light, temp = cfg.temp;
+  const cl = (v) => Math.max(0, Math.min(1, v));
+  const ecLow = ec < 1.5 ? cl((1.5 - ec) / 0.9) : 0;
+  const ecHigh = ec > 2.4 ? cl((ec - 2.4) / 0.8) : 0;
+  const phLow = ph < 5.5 ? cl((5.5 - ph) / 1.0) : 0;
+  const phHigh = ph > 6.5 ? cl((ph - 6.5) / 1.0) : 0;
+  const lightLow = light < 250 ? cl((250 - light) / 250) : 0;
+  const lightHigh = light > 400 ? cl((light - 400) / 200) : 0;
+  const tempCool = temp < 18 ? cl((18 - temp) / 6) : 0;
+  const tempHot = temp > 25 ? cl((temp - 25) / 9) : 0;
+  const overfill = waterPct > 84 ? cl((waterPct - 84) / 16) * (0.3 + 0.7 * (stage / 2)) : 0;
+  const waterLow = waterPct < 28 ? cl((28 - waterPct) / 28) : 0;
+
+  const stress = cl(0.9 * ecLow + 0.7 * ecHigh + 0.8 * phLow + 0.7 * phHigh +
+    0.7 * lightLow + 0.45 * lightHigh + 0.5 * tempCool + 0.85 * tempHot +
+    0.8 * overfill + 0.7 * waterLow);
+
   const tint = new THREE.Color(0xffffff);
-  if (ec < 1.5 || mood === "pale") tint.set(0xb9d68a);
-  else if (ec > 2.4 || ph < 5.3 || mood === "high_ec") tint.set(0x7fae84);
-  if (ph > 6.5) tint.set(0xd8cf7e);
-  if (light < 200 || mood === "low_light") tint.set(0xc2df9a);
-  if (temp > 27 || mood === "wilted") tint.set(0xaec48a);
-  return tint;
-}
-function rootStressFor(cfg) {
-  const { stage, waterPct, ec, ph, temp } = cfg;
-  return (waterPct > 85 && stage >= 1) || waterPct < 15 || ph < 5.1 || ph > 7.2 || ec > 2.6 || temp > 28;
-}
-function droopFor(cfg) {
-  const { stage, waterPct, temp, mood } = cfg;
-  return temp > 27 || waterPct < 15 || (waterPct > 85 && stage >= 1) ||
-    mood === "wilted" || mood === "low_water" || mood === "high_water" ? 1 : 0;
+  const paleAmt = Math.max(ecLow * 0.95, phHigh * 0.75, lightLow * 0.55, phLow * 0.35);
+  if (paleAmt > 0) tint.lerp(new THREE.Color(0xb5d94e), paleAmt);
+  if (ecHigh > 0) tint.lerp(new THREE.Color(0x6f9a72), ecHigh * 0.7);
+  if (tempHot > 0) tint.lerp(new THREE.Color(0xa9bd7a), tempHot * 0.45);
+  if (tempCool > 0) tint.lerp(new THREE.Color(0xb0a3cc), tempCool * 0.3);
+
+  const rootAmt = cl(overfill + (ph < 5.1 || ph > 7.2 ? 0.6 : 0) +
+    (ec > 2.6 ? 0.6 : 0) + (temp > 28 ? 0.5 : 0) + (waterPct < 15 ? 0.6 : 0));
+  const rootAirCol = new THREE.Color(0xf7f1de).lerp(new THREE.Color(0xa87c4c), rootAmt);
+  const rootWaterCol = new THREE.Color(0xe6e0c8).lerp(new THREE.Color(0x7d5a34), rootAmt);
+
+  return {
+    tint: tint,
+    droop: cl(tempHot + waterLow * 0.9 + overfill * 0.8),
+    stretch: 1 + 0.22 * lightLow,
+    vigor: 1 - 0.3 * stress,
+    tipburn: cl(lightHigh * (ec >= 1.5 ? 1 : 0.6)),
+    rootAirCol: rootAirCol,
+    rootWaterCol: rootWaterCol
+  };
 }
 
 /* ---------- root segment geometry (unit length, origin at top) ---------- */
@@ -179,6 +208,14 @@ function buildScene(mount) {
   const labels = document.createElement("div");
   labels.className = "plant3d-labels";
   wrap.appendChild(labels);
+  const dot = document.createElement("div");
+  dot.className = "plant3d-dot";
+  dot.style.display = "none";
+  wrap.appendChild(dot);
+  const callout = document.createElement("div");
+  callout.className = "plant3d-callout";
+  callout.style.display = "none";
+  wrap.appendChild(callout);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1.4, 0.1, 100);
@@ -388,6 +425,47 @@ function buildScene(mount) {
 
   /* highlight state (chips) */
   let activePart = null;   /* null | leaves | stems | airgap | roots */
+  let lastLang = "en";
+  const PART_INFO = {
+    leaves: {
+      en: ["Green Leaves", "The flat green parts catch the sun.",
+        "Leaf blade (lamina): photosynthesis happens here. Watch for pale leaves (low EC), yellowing between veins (pH too high blocks iron), and brown burnt tips (high EC, or calcium shortage in fast growth under strong light)."],
+      bm: ["Daun Hijau", "Bahagian hijau rata menangkap cahaya matahari.",
+        "Helaian daun (lamina): fotosintesis berlaku di sini. Perhatikan daun pucat (EC rendah), kekuningan antara urat (pH terlalu tinggi menyekat zat besi), dan hujung hangus perang (EC tinggi atau kekurangan kalsium semasa pertumbuhan cepat di bawah cahaya kuat)."]
+    },
+    stems: {
+      en: ["Spoon Stems", "White stems hold the leaves up. They carry water up.",
+        "Petiole: the thick white stalk lifts the blade into the light and moves water and nutrients from roots to leaves. Low light stretches it long and pale (etiolation)."],
+      bm: ["Batang Sudu Putih", "Batang putih menyangga daun dan membawa air naik.",
+        "Petiole: tangkai putih tebal yang mengangkat daun ke cahaya dan mengangkut air serta nutrien dari akar ke daun. Cahaya rendah meregangkannya panjang dan pucat (etiolasi)."]
+    },
+    airgap: {
+      en: ["Air Gap", "Air space here. The top roots breathe this air.",
+        "Air gap (oxygen zone): moist air above the solution. Upper roots absorb oxygen here. Refilling to the top drowns these air roots; they suffocate and rot. In Kratky the level only falls."],
+      bm: ["Ruang Udara", "Ruang udara di sini. Akar atas bernafas udara ini.",
+        "Ruang udara (zon oksigen): udara lembap di atas larutan. Akar atas menyerap oksigen di sini. Mengisi semula hingga penuh menenggelamkan akar udara ini; ia lemas dan reput. Dalam Kratky paras hanya menurun."]
+    },
+    roots: {
+      en: ["Roots & Water", "Roots drink water here, under the surface.",
+        "Adventitious roots: air roots above the surface take in oxygen and branch heavily with root hairs; submerged water roots absorb water and nutrients. Healthy roots are white and firm. Brown, slimy roots mean stress or rot: overfill, extreme pH/EC, or hot solution."],
+      bm: ["Akar & Air", "Akar minum air di sini, di bawah permukaan.",
+        "Akar adventitius: akar udara di atas permukaan menyerap oksigen dan bercabang banyak dengan bulu akar; akar air di bawah menyerap air dan nutrien. Akar sihat berwarna putih dan teguh. Akar perang dan berlendir bermakna tekanan atau reput: paras terlalu penuh, pH/EC melampau, atau larutan panas."]
+    }
+  };
+  const _proj = new THREE.Vector3();
+  const isLab = mount.id === "labChamber";
+  function updateCalloutText() {
+    if (!activePart) {
+      callout.style.display = "none";
+      dot.style.display = "none";
+      return;
+    }
+    const entry = PART_INFO[activePart][lastLang === "bm" ? "bm" : "en"];
+    const info = [entry[0], isLab && entry[2] ? entry[2] : entry[1]];
+    callout.innerHTML = "<strong>" + info[0] + "</strong><span>" + info[1] + "</span>";
+    callout.style.display = "block";
+    dot.style.display = "block";
+  }
   let lastFocus = "__none__";
 
   /* drag to turn */
@@ -417,23 +495,30 @@ function buildScene(mount) {
   resize();
 
   const cur = {
-    stageF: 0, waterPct: 58, droop: 0, stretch: 1, lightI: 2.2,
+    stageF: 0, waterPct: 58, droop: 0, stretch: 1, vigor: 1, tipburn: 0, lightI: 2.2,
     tint: new THREE.Color(0xffffff),
     rootAirCol: new THREE.Color(0xf7f1de), rootWaterCol: new THREE.Color(0xe6e0c8),
     op: { blade: 1, pet: 1, root: 1, water: 1, tank: 1, band: 0 }
   };
   let target = null;
+  const anchors = {
+    leaves: new THREE.Vector3(0.5, 3.3, 0.2),
+    stems: new THREE.Vector3(0.22, 2.4, 0.35),
+    airgap: new THREE.Vector3(-1.1, 1.3, 0.6),
+    roots: new THREE.Vector3(0.35, 0.9, 0.25)
+  };
   let visible = true;
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(wrap);
   }
 
   const _petWhite = new THREE.Color(0xffffff);
+  const _tipburnCol = new THREE.Color(0xb98a4a);
   const _petTmp = new THREE.Color();
   function applyState(t) {
     const s = cur.stageF;
     const plantScale = s < 1 ? 0.5 + (0.72 - 0.5) * s : 0.72 + 0.28 * (s - 1);
-    plant.scale.set(plantScale, plantScale * cur.stretch, plantScale);
+    plant.scale.set(plantScale * cur.vigor, plantScale * cur.stretch * cur.vigor, plantScale * cur.vigor);
     cotyledons.visible = s < 0.75;
     cotyledons.scale.setScalar(Math.max(0.01, 1 - Math.max(0, s - 0.3) * 1.4));
     holders.forEach((h) => {
@@ -477,6 +562,11 @@ function buildScene(mount) {
       }
     });
 
+    anchors.leaves.set(0.55 * plantScale, (TANK.h + 0.2) + 1.45 * plantScale * cur.stretch, 0.3);
+    anchors.stems.set(0.2 * plantScale, (TANK.h + 0.2) + 0.55 * plantScale * cur.stretch, 0.35);
+    anchors.airgap.set(-1.15, waterTop + Math.max(0.15, (TANK.h - waterTop) / 2), 0.75);
+    anchors.roots.set(0.3, rootBaseY - airLen - waterLen * 0.45, 0.3);
+
     /* air-gap band between water surface and lid */
     const gapH = Math.max(0.01, TANK.h - waterTop);
     airBand.scale.y = gapH;
@@ -487,6 +577,7 @@ function buildScene(mount) {
     /* colours */
     bladeMats.forEach((m) => { m.color.copy(cur.tint); });
     bladeMats[2].color.copy(cur.tint).multiplyScalar(1.22);
+    if (cur.tipburn > 0.01) bladeMats[2].color.lerp(_tipburnCol, cur.tipburn * 0.75);
     _petTmp.copy(_petWhite).lerp(cur.tint, 0.4);
     petMat.color.copy(_petTmp);
     rootAirMat.color.copy(cur.rootAirCol);
@@ -511,18 +602,7 @@ function buildScene(mount) {
     const ss = 1.05 - 0.35 * s;
     sponge.scale.set(ss, 1, ss);
 
-    /* highlight glow (gentle pulse unless calm) */
-    const pulse = calm() ? 0.9 : 0.85 + 0.3 * Math.sin(t * 3);
-    bladeMats.forEach((m) => {
-      m.emissive.setHex(activePart === "leaves" ? 0x2a5c1a : 0x000000);
-      m.emissiveIntensity = pulse;
-    });
-    petMat.emissive.setHex(activePart === "stems" ? 0x5c5c26 : 0x000000);
-    petMat.emissiveIntensity = pulse;
-    rootAirMat.emissive.setHex(activePart === "roots" ? 0x5c4016 : 0x000000);
-    rootWaterMat.emissive.setHex(activePart === "roots" ? 0x5c4016 : 0x000000);
-    rootAirMat.emissiveIntensity = pulse;
-    rootWaterMat.emissiveIntensity = pulse;
+    /* no emissive highlight: part names identify parts via dot + callout */
 
     bubbles.forEach((b) => {
       b.visible = water.visible && b.position.y < waterTop - 0.05;
@@ -538,12 +618,30 @@ function buildScene(mount) {
   }
 
   function opTargets() {
-    switch (activePart) {
-      case "leaves": return { blade: 1, pet: 0.32, root: 0.28, water: 0.4, tank: 0.55, band: 0 };
-      case "stems": return { blade: 0.3, pet: 1, root: 0.28, water: 0.4, tank: 0.55, band: 0 };
-      case "roots": return { blade: 0.3, pet: 0.35, root: 1, water: 0.6, tank: 0.55, band: 0 };
-      case "airgap": return { blade: 0.45, pet: 0.45, root: 0.7, water: 0.8, tank: 0.75, band: 1 };
-      default: return { blade: 1, pet: 1, root: 1, water: 1, tank: 1, band: 0 };
+    /* No colour-change highlight: tapping a part name only points
+       (dot + callout). The plant itself never changes colour. */
+    return { blade: 1, pet: 1, root: 1, water: 1, tank: 1, band: 0 };
+  }
+
+  function placeCallout() {
+    if (!activePart) return;
+    _proj.copy(anchors[activePart]).project(camera);
+    if (_proj.z > 1) { callout.style.display = "none"; dot.style.display = "none"; return; }
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    const x = (_proj.x * 0.5 + 0.5) * w;
+    const y = (-_proj.y * 0.5 + 0.5) * h;
+    dot.style.display = "block";
+    dot.style.left = x + "px";
+    dot.style.top = y + "px";
+    callout.style.display = "block";
+    if (activePart === "roots") {
+      callout.style.transform = "translate(-118%, -50%)";
+      callout.style.left = Math.max(120, Math.min(w - 120, x)) + "px";
+      callout.style.top = Math.max(70, Math.min(h - 70, y)) + "px";
+    } else {
+      callout.style.transform = "";
+      callout.style.left = Math.max(86, Math.min(w - 86, x)) + "px";
+      callout.style.top = Math.max(58, Math.min(h - 30, y)) + "px";
     }
   }
 
@@ -558,6 +656,8 @@ function buildScene(mount) {
     cur.stageF += (target.stageF - cur.stageF) * k;
     cur.waterPct += (target.waterPct - cur.waterPct) * k;
     cur.droop += (target.droop - cur.droop) * k;
+    cur.vigor += (target.vigor - cur.vigor) * k;
+    cur.tipburn += (target.tipburn - cur.tipburn) * k;
     cur.stretch += (target.stretch - cur.stretch) * k;
     cur.lightI += (target.lightI - cur.lightI) * k;
     cur.tint.lerp(target.tint, k);
@@ -569,7 +669,7 @@ function buildScene(mount) {
     const t = now / 1000;
     const swayAmp = calm() ? 0 : 0.022;
     holders.forEach((h) => {
-      h.rotation.x = h.userData.baseTilt + cur.droop * 0.32 +
+      h.rotation.x = h.userData.baseTilt + cur.droop * 0.2 +
         Math.sin(t * 0.9 + h.userData.phase) * swayAmp;
     });
     if (!calm()) {
@@ -580,6 +680,7 @@ function buildScene(mount) {
     }
     applyState(t);
     renderer.render(scene, camera);
+    placeCallout();
   }
   requestAnimationFrame(loop);
 
@@ -598,6 +699,7 @@ function buildScene(mount) {
     activePart = activePart === part ? null : part;
     if (target) target.op = opTargets();
     refreshChips();
+    updateCalloutText();
   });
 
   let lastLabelKey = "";
@@ -608,7 +710,7 @@ function buildScene(mount) {
     if (key2 === lastLabelKey) return;
     lastLabelKey = key2;
     const texts = bm
-      ? { leaves: "Daun Hijau", stems: "Batang Putih", airgap: `Ruang Udara (${Math.round(100 - cfg.waterPct)}%)`, roots: `Akar & Air (${Math.round(cfg.waterPct)}%)` }
+      ? { leaves: "Daun Hijau", stems: "Batang Sudu Putih", airgap: `Ruang Udara (${Math.round(100 - cfg.waterPct)}%)`, roots: `Akar & Air (${Math.round(cfg.waterPct)}%)` }
       : { leaves: "Green Leaves", stems: "Spoon Stems", airgap: `Air Gap (${Math.round(100 - cfg.waterPct)}%)`, roots: `Roots & Water (${Math.round(cfg.waterPct)}%)` };
     labels.innerHTML = PARTS.map((p) =>
       `<button type="button" class="plant3d-chip" data-part="${p}" aria-pressed="false">${texts[p]}</button>`
@@ -621,25 +723,27 @@ function buildScene(mount) {
 
   return {
     update(cfg) {
+      lastLang = cfg.lang === "bm" ? "bm" : "en";
+      updateCalloutText();
       const stage = THREE.MathUtils.clamp(Number(cfg.stage) || 0, 0, 2);
       const waterPct = THREE.MathUtils.clamp(Number(cfg.waterPct) ?? 58, 5, 96);
       const light = Number(cfg.light) ?? 320;
-      const stressed = rootStressFor({
-        stage, waterPct, ec: Number(cfg.ec) ?? 1.8,
-        ph: Number(cfg.ph) ?? 6, temp: Number(cfg.temp) ?? 22
+      const a = assess({
+        stage, waterPct,
+        ec: Number(cfg.ec) ?? 1.8, ph: Number(cfg.ph) ?? 6,
+        light, temp: Number(cfg.temp) ?? 22
       });
       target = {
         stageF: stage,
         waterPct: waterPct,
-        droop: droopFor({ stage, waterPct, temp: cfg.temp ?? 22, mood: cfg.mood || "" }),
-        stretch: (light < 200 || cfg.mood === "low_light") ? 1.22 : 1,
-        lightI: 0.9 + (THREE.MathUtils.clamp(light, 0, 600) / 600) * 2.1 * (cfg.mood === "low_light" ? 0.55 : 1),
-        tint: paletteFor({
-          ec: Number(cfg.ec) ?? 1.8, ph: Number(cfg.ph) ?? 6,
-          light, temp: Number(cfg.temp) ?? 22, mood: cfg.mood || ""
-        }),
-        rootAirCol: new THREE.Color(stressed ? 0xb08a58 : 0xf7f1de),
-        rootWaterCol: new THREE.Color(stressed ? 0x8a6a42 : 0xe6e0c8),
+        droop: a.droop,
+        stretch: a.stretch,
+        vigor: a.vigor,
+        tipburn: a.tipburn,
+        lightI: 0.9 + (THREE.MathUtils.clamp(light, 0, 600) / 600) * 2.1,
+        tint: a.tint,
+        rootAirCol: a.rootAirCol,
+        rootWaterCol: a.rootWaterCol,
         op: opTargets()
       };
       const focus = (cfg.focusPart !== undefined) ? cfg.focusPart : null;
@@ -649,11 +753,13 @@ function buildScene(mount) {
           : focus === "roots" ? "roots"
           : (focus === "water" || focus === "feed") ? "airgap" : null;
         refreshChips();
+        updateCalloutText();
       }
       target.op = opTargets();
       if (!this._warm) {
         cur.stageF = target.stageF; cur.waterPct = target.waterPct;
         cur.droop = target.droop; cur.stretch = target.stretch;
+        cur.vigor = target.vigor; cur.tipburn = target.tipburn;
         cur.lightI = target.lightI; cur.tint.copy(target.tint);
         cur.rootAirCol.copy(target.rootAirCol);
         cur.rootWaterCol.copy(target.rootWaterCol);

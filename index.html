@@ -1543,6 +1543,11 @@
     .plant3d-labels button.plant3d-chip:active { transform: scale(0.97); }
     .plant3d-labels button.plant3d-chip.active { background: var(--green); border-color: var(--green); color: #fff; }
     .plant3d-labels button.plant3d-chip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .plant3d-dot { position: absolute; width: 18px; height: 18px; border: 4px solid var(--green); background: #fff; border-radius: 50%; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+    .plant3d-callout { position: absolute; z-index: 4; pointer-events: none; background: var(--panel); border: 3px solid var(--green); border-radius: 16px; padding: 8px 14px; max-width: 240px; min-width: 150px; text-align: center; box-shadow: var(--shadow-md); transform: translate(-50%, -140%); }
+    .plant3d-callout::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 16px; height: 16px; background: var(--panel); border-right: 3px solid var(--green); border-bottom: 3px solid var(--green); transform: translateX(-50%) rotate(45deg); }
+    .plant3d-callout strong { display: block; font-size: 1.05rem; color: var(--ink); }
+    .plant3d-callout span { display: block; font-size: 0.85rem; line-height: 1.35; color: var(--muted); margin-top: 2px; }
   </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -3299,11 +3304,11 @@
 
       const airPct = Math.max(0, 100 - water);
       const waterGood = water >= 28 && water <= 84 && airPct >= 16;
-      const labStage = water >= 82 ? 0 : water >= 70 ? 1 : water >= 52 ? 2 : 3;
+      const labStage = 2; // fixed mature plant; sliders change vigour/colour, not age
       const ecGood = ec >= 1.5 && ec <= 2.4;
       const phGood = ph >= 5.5 && ph <= 6.5;
       const lightGood = light >= 250 && light <= 400;
-      const tempGood = temp >= 18 && temp <= 27;
+      const tempGood = temp >= 18 && temp <= 25;
 
       setPill("valWaterAir", `${water}% Water · ${airPct}% Air`, waterGood);
       setPill("valEC", `${ec.toFixed(1)} mS/cm`, ecGood);
@@ -3359,8 +3364,8 @@
         effects.push({
           alert: false,
           text: appState.lang === "bm"
-            ? `EC seimbang (${ec.toFixed(1)} mS/cm): Dalam julat rujukan 1.5–2.4 mS/cm.`
-            : `Balanced EC (${ec.toFixed(1)} mS/cm): Within the 1.5–2.4 mS/cm target range.`
+            ? `EC seimbang (${ec.toFixed(1)} mS/cm): Dalam 1.5–2.4 mS/cm (terbaik 1.8–2.4).`
+            : `Balanced EC (${ec.toFixed(1)} mS/cm): Within 1.5–2.4 mS/cm (best 1.8–2.4).`
         });
       }
 
@@ -3392,8 +3397,8 @@
         effects.push({
           alert: true,
           text: appState.lang === "bm"
-            ? `Cahaya kuat (${light} PPFD): Cahaya tinggi bersama haba meningkatkan kehilangan air daun.`
-            : `High light (${light} PPFD): Strong light with warmth increases leaf water loss.`
+            ? `Cahaya kuat (${light} PPFD): Haba meningkat kehilangan air; daun muda berisiko hujung hangus (tipburn).`
+            : `High light (${light} PPFD): Heat increases water loss; young leaves risk tipburn (burnt edges).`
         });
       } else {
         effects.push({
@@ -3416,15 +3421,15 @@
         effects.push({
           alert: true,
           text: appState.lang === "bm"
-            ? `Suhu sejuk (${temp}°C): Pertumbuhan lebih perlahan daripada julat 18–24°C.`
-            : `Cool temperature (${temp}°C): Growth slows below the 18–24°C range.`
+            ? `Suhu sejuk (${temp}°C): Pertumbuhan lebih perlahan daripada julat 18–25°C.`
+            : `Cool temperature (${temp}°C): Growth slows below the 18–25°C range.`
         });
       } else {
         effects.push({
           alert: false,
           text: appState.lang === "bm"
-            ? `Suhu selesa (${temp}°C): Dalam julat 18–24°C (selamat hingga ~27°C).`
-            : `Comfortable temperature (${temp}°C): Within 18–24°C (safe up to ~27°C).`
+            ? `Suhu selesa (${temp}°C): Dalam julat 18–25°C.`
+            : `Comfortable temperature (${temp}°C): Within 18–25°C.`
         });
       }
 
